@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <title>Anamnez so'rovnomasi</title>
+    <style>
+        @media print { body { margin: 0; padding: 20px; } .no-print { display: none; } }
+        body { font-family: 'Times New Roman', serif; font-size: 14px; line-height: 1.8; max-width: 800px; margin: 0 auto; padding: 20px; color: #000; }
+        h2 { text-align: center; font-size: 18px; margin-bottom: 5px; }
+        h3 { font-size: 15px; border-bottom: 1px solid #000; padding-bottom: 5px; margin-top: 20px; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        td { padding: 8px 10px; border: 1px solid #000; }
+        td:first-child { width: 70%; }
+        td:last-child { text-align: center; width: 30%; }
+        .signatures { display: flex; justify-content: space-between; margin-top: 40px; }
+        .signature { text-align: center; width: 45%; }
+        .signature .line { border-bottom: 1px solid #000; width: 100%; margin: 40px 0 5px; }
+        .btn { padding: 10px 20px; background: #2196F3; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; margin: 10px; }
+    </style>
+</head>
+<body>
+    <div class="no-print" style="text-align:center; margin-bottom:20px;">
+        <button class="btn" onclick="window.print()">🖨️ Chop etish</button>
+        <button class="btn" onclick="window.close()">❌ Yopish</button>
+    </div>
+
+    <h2>ANAMNEZ SO'ROVNOMASI</h2>
+    
+    <p><strong>F.I.Sh.:</strong> {{ patient.full_name }}</p>
+    <p><strong>Tug'ilgan sana:</strong> {{ patient.birth_date or '__________' }}</p>
+    <p><strong>Manzil:</strong> {{ patient.address or '__________' }}</p>
+    <p><strong>Telefon:</strong> {{ patient.phone or '__________' }}</p>
+    <p><strong>To'ldirilgan sana:</strong> {{ today }}</p>
+
+    {% set general = questions | selectattr('category', 'equalto', 'general') | list %}
+    {% set dental = questions | selectattr('category', 'equalto', 'dental') | list %}
+
+    <h3>🩺 UMUMIY KASALLIKLAR</h3>
+    <table>
+        {% for q in general %}
+        <tr>
+            <td>{{ q.question }}</td>
+            <td><strong>{{ patient[q.field_name] or 'Yo\'q' }}</strong></td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <h3>🦷 STOMATOLOGIK ANAMNEZ</h3>
+    <table>
+        {% for q in dental %}
+        <tr>
+            <td>{{ q.question }}</td>
+            <td><strong>{{ patient[q.field_name] or 'Yo\'q' }}</strong></td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <p style="margin-top:20px;">Men taqdim etilgan ma'lumotlarning ishonchli ekanligini tasdiqlayman. Ma'lumotlarni yashirish davolash sifatiga ta'sir qilishi va asoratlarga olib kelishi mumkinligini tushunaman.</p>
+
+    <div class="signatures">
+        <div class="signature">
+            <div class="line"></div>
+            <strong>BEMOR</strong><br>
+            <small>({{ patient.full_name }})</small>
+        </div>
+        <div class="signature">
+            <div class="line"></div>
+            <strong>SHIFOKOR</strong><br>
+            <small>(_________________)</small>
+        </div>
+    </div>
+</body>
+</html>

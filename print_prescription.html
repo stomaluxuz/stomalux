@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Рецепт</title>
+    <style>
+        body { font-family: 'Times New Roman', serif; padding: 30px; max-width: 700px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 20px; }
+        .header h2 { margin: 0; font-size: 20px; }
+        .header p { margin: 3px 0; font-size: 13px; color: #555; }
+        .line { border-top: 2px solid #000; margin: 15px 0; }
+        .title { text-align: center; font-size: 22px; font-weight: bold; margin: 20px 0; letter-spacing: 5px; }
+        .patient-info { margin: 15px 0; font-size: 14px; }
+        .patient-info span { display: inline-block; min-width: 120px; }
+        .content { margin: 20px 0; padding: 15px; border: 1px solid #ccc; min-height: 150px; font-size: 16px; line-height: 2; white-space: pre-wrap; }
+        .doctor-line { margin-top: 40px; display: flex; justify-content: space-between; }
+        .doctor-line div { width: 45%; }
+        .doctor-line .underline { border-bottom: 1px solid #000; margin-top: 30px; }
+        .footer { margin-top: 30px; font-size: 11px; color: #888; text-align: center; }
+        @media print { body { padding: 10px; } .no-print { display: none; } }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>🦷 {{ clinic_name }}</h2>
+        {% if clinic_address %}<p>{{ clinic_address }}</p>{% endif %}
+        {% if clinic_phone %}<p>📞 {{ clinic_phone }}</p>{% endif %}
+    </div>
+    <div class="line"></div>
+    <div class="title">РЕЦЕПТ</div>
+    <div class="patient-info">
+        <p><span>Пациент:</span> <strong>{{ note.patient_name }}</strong></p>
+        {% if note.birth_date %}<p><span>Дата рождения:</span> {{ note.birth_date }}</p>{% endif %}
+        <p><span>Дата:</span> {{ note.created_at[:10] }}</p>
+    </div>
+    <div class="content">{{ note.content }}</div>
+    <div class="doctor-line">
+        <div>
+            <p>Врач: <strong>{{ note.doctor_name }}</strong></p>
+            <div class="underline"></div>
+            <p style="text-align:center;font-size:12px;">(подпись)</p>
+        </div>
+        <div>
+            <p>М.П.</p>
+            <div style="width:60px;height:60px;border:2px solid #000;border-radius:50%;margin-top:10px;"></div>
+        </div>
+    </div>
+    <div class="footer">Рецепт действителен в течение 30 дней</div>
+    <button class="no-print" onclick="window.print()" style="position:fixed;top:20px;right:20px;padding:10px 20px;font-size:16px;cursor:pointer;">🖨️ Печать</button>
+</body>
+</html>

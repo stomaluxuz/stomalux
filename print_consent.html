@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <title>Tibbiy aralashuvga rozilik</title>
+    <style>
+        @media print { body { margin: 0; padding: 20px; } .no-print { display: none; } }
+        body { font-family: 'Times New Roman', serif; font-size: 14px; line-height: 1.6; max-width: 800px; margin: 0 auto; padding: 20px; color: #000; }
+        h2 { text-align: center; font-size: 18px; margin-bottom: 5px; }
+        h3 { font-size: 15px; margin-top: 20px; }
+        p { margin: 8px 0; text-align: justify; }
+        ul { margin: 5px 0 10px 20px; }
+        li { margin: 3px 0; }
+        .signatures { display: flex; justify-content: space-between; margin-top: 40px; }
+        .signature { text-align: center; width: 45%; }
+        .signature .line { border-bottom: 1px solid #000; width: 100%; margin: 40px 0 5px; }
+        .btn { padding: 10px 20px; background: #2196F3; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; margin: 10px; }
+    </style>
+</head>
+<body>
+    <div class="no-print" style="text-align:center; margin-bottom:20px;">
+        <button class="btn" onclick="window.print()">🖨️ Chop etish</button>
+        <button class="btn" onclick="window.close()">❌ Yopish</button>
+    </div>
+
+    <h2>MA'LUMOTLI IXTIYORIY ROZILIK</h2>
+    <h3 style="text-align:center;">stomatologik tibbiy aralashuvga</h3>
+
+    <p><strong>Men, {{ patient.full_name }}, {{ patient.birth_date or '__________' }} y.t.,</strong></p>
+    <p>pasport: {{ patient.passport or '__________' }}, manzil: {{ patient.address or '__________' }}</p>
+    <p>ushbu hujjat bilan quyidagi stomatologik tibbiy aralashuvlarga ixtiyoriy roziligimni bildiraman:</p>
+
+    <h3>KO'RSATILISHI MUMKIN BO'LGAN XIZMATLAR RO'YXATI:</h3>
+
+    <p><strong>1. TERAPIYA (TISHLARNI DAVOLASH):</strong></p>
+    <p>☐ Ko'rik va maslahat</p>
+    <p>☐ Rentgen diagnostika (pritsel, panoramik, KT, 3D tomografiya)</p>
+    <p>☐ Mahalliy behushlik (anesteziya)</p>
+    <p>☐ Tish kariyesini davolash va plombalash</p>
+    <p>☐ Endodontik davolash (pulpit, periodontit — ildiz kanallarini tozalash va plombalash)</p>
+    <p>☐ Tish toshlarini olib tashlash (professional gigiyena)</p>
+    <p>☐ Flyorizatsiya va remineralizatsiya</p>
+    <p>☐ Tishlarni oqartirish (otbelivaniye)</p>
+
+    <p><strong>2. JARROHLIK:</strong></p>
+    <p>☐ Tish olish (oddiy va murakkab)</p>
+    <p>☐ Aql tishini olish</p>
+    <p>☐ Tish ildizi qoldig'ini olish</p>
+    <p>☐ Alveolit, periostit, abstsess davolash</p>
+    <p>☐ Jag' suyagi chiqishi yoki sinishi holatida yordam</p>
+
+    <p><strong>3. IMPLANTOLOGIYA:</strong></p>
+    <p>☐ Tish implantlarini o'rnatish</p>
+    <p>☐ Suyak to'qimasini tiklash (sinus-lifting, osteoplastika)</p>
+    <p>☐ Yumshoq to'qimalar plastikasi</p>
+
+    <p><strong>4. ORTOPEDIYA (PROTEZLASH):</strong></p>
+    <p>☐ Tish koronkalari (metallokeramika, sirkoniy, keramika, metall)</p>
+    <p>☐ Ko'priksimon protezlar</p>
+    <p>☐ Siquvchi (olinadigan) protezlar (plastinka, neylon, akril)</p>
+    <p>☐ Byugel protezlar</p>
+    <p>☐ To'liq olinadigan protezlar</p>
+    <p>☐ Vaqtinchalik koronkalar va protezlar</p>
+    <p>☐ Tishlarni restavratsiya qilish (keramik vinirlar, lyuminirlar)</p>
+
+    <p><strong>5. ORTODONTIYA:</strong></p>
+    <p>☐ Breket tizimlar (metall, keramik, sapfir)</p>
+    <p>☐ Elaynerlar va kapalar</p>
+    <p>☐ Tish qatorlarini to'g'rilash</p>
+    <p>☐ Retension davr (natijani saqlash)</p>
+
+    <p><strong>6. PARODONTOLOGIYA:</strong></p>
+    <p>☐ Milk kasalliklarini davolash (gingivit, parodontit)</p>
+    <p>☐ Milk cho'ntaklarini tozalash (kyuretaj)</p>
+    <p>☐ Milk plastikasi</p>
+
+    <h3>UMUMIY ASORATLAR VA XAVFLAR:</h3>
+
+    <p><strong>Terapiya va endodontiyada:</strong></p>
+    <ul>
+        <li>Davolashdan keyingi vaqtinchalik og'riq va noqulaylik</li>
+        <li>Plombaning tushib ketishi yoki sinishi</li>
+        <li>Ildiz kanalining to'liq tozalanmasligi — takroriy davolash talab qilinishi</li>
+        <li>Davolash vaqtida asbob sinib qolishi (kamdan-kam holat)</li>
+        <li>Plombadan keyin tish rangi o'zgarishi</li>
+        <li>Allergik reaksiya (plomba materialiga yoki anesteziyaga)</li>
+    </ul>
+
+    <p><strong>Jarrohlikda:</strong></p>
+    <ul>
+        <li>Jarrohlikdan keyingi og'riq, shish, gematoma (3-7 kun)</li>
+        <li>Qon ketishi (birinchi 24 soat)</li>
+        <li>Infeksiya va yallig'lanish (gigiyenaga rioya qilmaslik natijasida)</li>
+        <li>Alveolit — tish o'rnining yallig'lanishi</li>
+        <li>Qo'shni tishlar yoki plombalarning shikastlanishi</li>
+        <li>Yuqori jag' tishlarini olganda sinus (burun bo'shlig'i) teshilishi</li>
+        <li>Pastki jag'da nerv shikastlanishi — vaqtinchalik yoki doimiy uyushish</li>
+        <li>Tish ildizining sinib qolishi</li>
+    </ul>
+
+    <p><strong>Implantologiyada:</strong></p>
+    <ul>
+        <li>Jarrohlikdan keyingi og'riq, shish, gematoma</li>
+        <li>Qon ketishi</li>
+        <li>Infeksiya va yallig'lanish</li>
+        <li>Implantning bitmasligi (rad etilishi) — 2-5% hollarda</li>
+        <li>Periimplantit — implant atrofidagi to'qimalarning yallig'lanishi</li>
+        <li>Suyak yetarli emasligi — qo'shimcha suyak tiklash talab qilinishi</li>
+        <li>Sinus teshilishi (yuqori jag'da)</li>
+        <li>Nerv shikastlanishi (pastki jag'da)</li>
+        <li>Implant sinishi yoki koronkaning shikastlanishi</li>
+    </ul>
+
+    <p><strong>Ortopediya (protezlash)da:</strong></p>
+    <ul>
+        <li>Protez yoki koronkaga ko'nikish davri (1-2 hafta)</li>
+        <li>Protez ostida ovqat qoldiqlari to'planishi</li>
+        <li>Protezning sinishi yoki shikastlanishi</li>
+        <li>Koronka ostida tish chirishi (gigiyenaga rioya qilmaslik natijasida)</li>
+        <li>Koronka sementining yuvilib ketishi — koronka tushib qolishi</li>
+        <li>Qo'shni sog'lom tishlarning shikastlanishi (ko'prik tayanch tishlari)</li>
+        <li>Siquvchi protezlarning ishqalanishi va noqulayligi</li>
+        <li>Allergik reaksiya (metall, akril, neylonga)</li>
+        <li>Olinadigan protezlarning vaqt o'tishi bilan bo'shashishi</li>
+        <li>Tayanch tishlarning sinishi yoki zararlanishi</li>
+    </ul>
+
+    <p><strong>Ortodontiyada:</strong></p>
+    <ul>
+        <li>Breket o'rnatilgandan keyingi og'riq va noqulaylik (3-7 kun)</li>
+        <li>Milk va lab shilliq qavatining shikastlanishi</li>
+        <li>Tishlar harakatchanligi (vaqtinchalik)</li>
+        <li>Ildiz qisqarishi (rezorbsiya) — kamdan-kam</li>
+        <li>Breket elementlarining sinishi yoki ajralishi</li>
+        <li>Davolash muddatining uzayishi (bemor tartibiga bog'liq)</li>
+        <li>Retension davrga rioya qilmaslik — tishlarning qayta siljishi</li>
+        <li>Tish emalining demineralizatsiyasi (oq dog'lar)</li>
+    </ul>
+
+    <p><strong>Parodontologiyada:</strong></p>
+    <ul>
+        <li>Davolashdan keyingi milk og'rig'i va sezgirligi</li>
+        <li>Qon ketishi</li>
+        <li>Milk retsessiyasi (tish ildizining ochilib qolishi)</li>
+        <li>Infeksiya xavfi</li>
+    </ul>
+
+    <h3>UMUMIY MA'LUMOT:</h3>
+    <p>✅ Barcha stomatologik muolajalar uchun mahalliy behushlik qo'llanilishi mumkin. Behushtlikka allergik reaksiya kamdan-kam uchraydi (1:10000).</p>
+    <p>✅ Rentgen tekshiruvlari minimal nurlanish dozasiga ega va xavfsiz hisoblanadi.</p>
+    <p>✅ Davolash natijasi bemorning umumiy sog'lig'i, gigiyena darajasi va shifokor tavsiyalariga rioya qilishiga bog'liq.</p>
+    <p>✅ Chekish — tish go'shti va suyak to'qimalarining tiklanishini sekinlashtiradi, asoratlar xavfini oshiradi.</p>
+    <p>✅ Surunkali kasalliklar (diabet, gipertoniya, osteoporoz, yurak kasalliklari) davolash natijasiga ta'sir qilishi mumkin.</p>
+    <p>✅ Kafolat muddati bajarilgan ish turiga qarab belgilanadi va kafolat shartlariga rioya qilingandagina amal qiladi.</p>
+
+    <h3>MEN TASDIQLAYMAN:</h3>
+    <p>✅ Tashxis va davolash rejasi menga tushunarli tilda tushuntirildi</p>
+    <p>✅ Barcha muolajalarning maqsadi, bosqichlari va muddatlari haqida ma'lumot oldim</p>
+    <p>✅ Yuqorida sanab o'tilgan barcha asoratlar va xavflar haqida ogohlantirildim</p>
+    <p>✅ Muqobil davolash usullari mavjudligi haqida xabardor qilindim</p>
+    <p>✅ Davolash narxi va to'lov tartibi bilan tanishdim</p>
+    <p>✅ Sog'lig'im haqida to'liq va ishonchli ma'lumot berdim (allergiya, surunkali kasalliklar, qabul qilayotgan dorilar)</p>
+    <p>✅ Shifokor tavsiyalariga rioya qilish mas'uliyatini tushunaman</p>
+    <p>✅ Shaxsiy ma'lumotlarimni qayta ishlashga roziman</p>
+    <p>✅ Barcha savollarimga javob oldim</p>
+
+    <p style="margin-top:20px;"><strong>Sana:</strong> {{ today }}</p>
+
+    <div class="signatures">
+        <div class="signature">
+            <div class="line"></div>
+            <strong>BEMOR</strong><br>
+            <small>({{ patient.full_name }})</small>
+        </div>
+        <div class="signature">
+            <div class="line"></div>
+            <strong>SHIFOKOR</strong><br>
+            <small>(_________________)</small>
+        </div>
+    </div>
+</body>
+</html>

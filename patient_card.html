@@ -1,0 +1,621 @@
+<!-- ==================== patient_card.html ==================== -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STOMALUX - Карточка пациента</title>
+    <style>
+        :root { --primary: #2196F3; --success: #4CAF50; --danger: #f44336; --warning: #FF9800; --bg: #f5f7fa; --card: #ffffff; --text: #2c3e50; --text-secondary: #7f8c8d; --border: #e1e8ed; --shadow: 0 2px 12px rgba(0,0,0,0.08); --radius: 12px; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+        
+        .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 260px; background: linear-gradient(180deg, #1a237e, #283593); color: white; padding: 20px; z-index: 100; }
+        .logo { font-size: 24px; font-weight: 700; padding: 20px 0; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px; }
+        .logo span { font-size: 36px; display: block; }
+        .nav-item { display: flex; align-items: center; padding: 14px 20px; margin: 4px 0; border-radius: 10px; text-decoration: none; color: rgba(255,255,255,0.8); font-size: 15px; }
+        .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.15); color: white; }
+        .nav-icon { font-size: 20px; margin-right: 12px; width: 24px; text-align: center; }
+        
+        .main-content { margin-left: 260px; padding: 20px; }
+        
+        .patient-header { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px 25px; margin-bottom: 20px; }
+        .back-link { color: var(--primary); text-decoration: none; font-size: 14px; margin-bottom: 10px; display: inline-block; }
+        .patient-name { font-size: 24px; font-weight: 700; }
+        .patient-info { display: flex; flex-wrap: wrap; gap: 15px; margin-top: 10px; font-size: 14px; color: var(--text-secondary); }
+        .status-badge { display: inline-block; padding: 4px 12px; border-radius: 50px; font-size: 12px; font-weight: 600; }
+        .status-active { background: #e8f5e9; color: #2e7d32; }
+        
+        .header-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+        .btn { padding: 8px 16px; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-outline { background: white; color: var(--primary); border: 2px solid var(--primary); }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-sm { padding: 5px 12px; font-size: 11px; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        
+        .tabs { display: flex; background: var(--card); border-radius: var(--radius) var(--radius) 0 0; overflow-x: auto; box-shadow: var(--shadow); }
+        .tab { padding: 14px 20px; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--text-secondary); border-bottom: 3px solid transparent; white-space: nowrap; }
+        .tab:hover { background: #f8f9fa; color: var(--text); }
+        .tab.active { color: var(--primary); border-bottom-color: var(--primary); background: white; font-weight: 600; }
+        .tab .count { background: var(--primary); color: white; padding: 2px 8px; border-radius: 10px; font-size: 11px; margin-left: 5px; }
+        
+        .tab-content { background: var(--card); border-radius: 0 0 var(--radius) var(--radius); box-shadow: var(--shadow); padding: 20px; min-height: 300px; }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+        
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+        .info-item { padding: 10px 14px; background: #f8f9fa; border-radius: 8px; border-left: 3px solid var(--primary); }
+        .info-label { font-size: 11px; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 3px; }
+        .info-value { font-size: 14px; font-weight: 500; }
+        
+        .treatment-card, .ortho-card, .payment-row, .note-card { padding: 16px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 12px; }
+        .treatment-card:hover, .ortho-card:hover, .note-card:hover { box-shadow: var(--shadow); }
+        .treatment-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .badge { padding: 6px 14px; border-radius: 50px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+        .badge-success { background: #e8f5e9; color: #2e7d32; }
+        .badge-danger { background: #fce4ec; color: #c62828; }
+        .badge-warning { background: #fff3e0; color: #e65100; }
+        .badge-info { background: #e3f2fd; color: #1565C0; }
+        .badge-prescription { background: #f3e5f5; color: #6a1b9a; }
+        
+        .collapsible-body { padding-top: 10px; }
+        .collapse-icon { font-size: 12px; transition: transform 0.3s; color: var(--text-secondary); min-width: 16px; text-align: center; }
+        .collapse-icon.open { transform: rotate(90deg); }
+        
+        .service-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px; }
+        .service-table th { background: #f8f9fa; padding: 8px 10px; text-align: left; font-size: 11px; text-transform: uppercase; color: var(--text-secondary); }
+        .service-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+        
+        .ortho-status-bar { display: flex; align-items: center; gap: 5px; margin: 10px 0; font-size: 12px; flex-wrap: wrap; }
+        .ortho-step { padding: 6px 12px; border-radius: 15px; background: #f0f0f0; color: #999; font-weight: 500; }
+        .ortho-step.done { background: #e8f5e9; color: #2e7d32; font-weight: 600; }
+        .ortho-step.current { background: #e3f2fd; color: #1565C0; font-weight: 600; }
+        .ortho-arrow { color: #ccc; }
+        
+        .summary-box { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+        .summary-item { text-align: center; padding: 15px; background: #f8f9fa; border-radius: 8px; }
+        .summary-value { font-size: 24px; font-weight: 700; }
+        .summary-label { font-size: 12px; color: var(--text-secondary); }
+        .summary-item.danger .summary-value { color: var(--danger); }
+        .summary-item.success .summary-value { color: var(--success); }
+        
+        .empty-state { text-align: center; padding: 40px; color: var(--text-secondary); }
+        .empty-icon { font-size: 48px; margin-bottom: 10px; }
+        
+        .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin-top: 10px; font-size: 14px; }
+        .finance-box { background: #f8f9fa; border-radius: 8px; padding: 12px; margin-top: 10px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+        .actions-bar { display: flex; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+        
+        .card-status-bar { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 8px 12px; background: #f8f9fa; border-radius: 8px; font-size: 13px; font-weight: 600; }
+        .status-select { padding: 6px 12px; border: 2px solid var(--border); border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; background: white; }
+        
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 9999; display: none; align-items: center; justify-content: center; }
+        .modal-overlay.active { display: flex; }
+        .modal { background: white; border-radius: 16px; padding: 25px; width: 90%; max-width: 500px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .modal-title { font-size: 18px; font-weight: 700; }
+        .modal-close { background: none; border: none; font-size: 24px; cursor: pointer; color: #999; }
+        .modal-body label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; margin-top: 12px; color: var(--text-secondary); }
+        .modal-body input, .modal-body textarea, .modal-body select { width: 100%; padding: 10px; border: 2px solid var(--border); border-radius: 8px; font-size: 14px; font-family: inherit; }
+        .modal-body textarea { resize: vertical; min-height: 80px; }
+        .modal-footer { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+        .readonly-field { padding: 10px; background: #f5f5f5; border-radius: 8px; font-size: 14px; color: #555; }
+        
+        .note-content { white-space: pre-wrap; font-size: 14px; line-height: 1.6; margin: 8px 0; padding: 10px; background: #fafafa; border-radius: 6px; }
+        .note-prescription { border-left: 3px solid #9c27b0; }
+        .note-regular { border-left: 3px solid #2196F3; }
+        
+        @media (max-width: 768px) {
+            .sidebar { width: 70px; padding: 10px; }
+            .nav-text, .logo { display: none; }
+            .main-content { margin-left: 70px; padding: 10px; }
+            .tabs { overflow-x: auto; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="logo"><span>🦷</span>STOMALUX</div>
+    <nav>
+        <a href="/main" class="nav-item"><span class="nav-icon">📊</span><span class="nav-text">Главная</span></a>
+        <a href="/patients" class="nav-item active"><span class="nav-icon">👥</span><span class="nav-text">Пациенты</span></a>
+        <a href="/schedule" class="nav-item"><span class="nav-icon">📅</span><span class="nav-text">Расписание</span></a>
+        <a href="/treatment" class="nav-item"><span class="nav-icon">🦷</span><span class="nav-text">Лечение</span></a>
+        <a href="/orthopedics" class="nav-item"><span class="nav-icon">🏥</span><span class="nav-text">Ортопедия</span></a>
+        <a href="/finance" class="nav-item"><span class="nav-icon">💰</span><span class="nav-text">Финансы</span></a>
+        <a href="/reports" class="nav-item"><span class="nav-icon">📊</span><span class="nav-text">Отчёты</span></a>
+        <a href="/settings" class="nav-item"><span class="nav-icon">⚙️</span><span class="nav-text">Настройки</span></a>
+        <hr style="border-color:rgba(255,255,255,0.1); margin:20px 0;">
+        <div style="padding:8px 15px; color:rgba(255,255,255,0.6); font-size:12px;">👤 {{ user_name }}</div>
+        <a href="/logout" class="nav-item"><span class="nav-icon">🚪</span><span class="nav-text">Выход</span></a>
+    </nav>
+</div>
+
+<div class="main-content">
+    <div class="patient-header">
+        <a href="/patients" class="back-link">← К списку пациентов</a>
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+            <div>
+                <div class="patient-name">👤 {{ patient.full_name }}</div>
+                <span class="status-badge status-active">{{ patient.status }}</span>
+            </div>
+            <div style="font-size:14px;color:var(--text-secondary);">{{ patient.id }}</div>
+        </div>
+        <div class="patient-info">
+            {% if patient.phone %}<span>📞 {{ patient.phone }}</span>{% endif %}
+            {% if patient.email %}<span>📧 {{ patient.email }}</span>{% endif %}
+            {% if patient.birth_date %}<span>🎂 {{ patient.birth_date }}</span>{% endif %}
+            {% if patient.address %}<span>🏠 {{ patient.address }}</span>{% endif %}
+        </div>
+        <div class="header-actions">
+            <a href="/patient/{{ patient.id }}/edit" class="btn btn-outline">✏️ Редактировать</a>
+            <a href="/patient/{{ patient.id }}/payment" class="btn btn-success">💰 Принять оплату</a>
+            <a href="/print/contract/{{ patient.id }}" class="btn btn-outline" target="_blank">📄 Договор</a>
+            <a href="/print/consent/{{ patient.id }}" class="btn btn-outline" target="_blank">📋 Согласие</a>
+            <a href="/print/anamnesis/{{ patient.id }}" class="btn btn-outline" target="_blank">🩺 Анамнез</a>
+            {% if session.get('role') == 'admin' %}
+            <button class="btn btn-danger" onclick="deletePatient('{{ patient.id }}')">🗑️ Удалить пациента</button>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('medical')">📋 Мед. карта</div>
+        <div class="tab" onclick="switchTab('treatments')">🦷 Лечение <span class="count">{{ treatments|length }}</span></div>
+        <div class="tab" onclick="switchTab('orthopedics')">🏥 Ортопедия <span class="count">{{ orthopedics|length }}</span></div>
+        <div class="tab" onclick="switchTab('payments')">💰 Платежи <span class="count">{{ payments|length }}</span></div>
+        <div class="tab" onclick="switchTab('notes')">📝 Заметки <span class="count">{{ notes|length }}</span></div>
+        <div class="tab" onclick="switchTab('summary')">📊 Сводка</div>
+    </div>
+
+    <div class="tab-content">
+        <!-- Медицинская карта -->
+        <div class="tab-panel active" id="tab-medical">
+            <h3 style="margin-bottom:15px;">📋 Медицинская карта</h3>
+            <div class="info-grid">
+                <div class="info-item"><div class="info-label">Аллергия</div><div class="info-value">{{ patient.allergies or 'Нет' }}</div></div>
+                <div class="info-item"><div class="info-label">Беременность</div><div class="info-value">{{ patient.pregnancy or 'Нет' }}</div></div>
+                <div class="info-item"><div class="info-label">Сердечно-сосудистые</div><div class="info-value">{{ patient.cardiovascular or 'Нет' }}</div></div>
+                <div class="info-item"><div class="info-label">Диабет</div><div class="info-value">{{ patient.diabetes or 'Нет' }}</div></div>
+                <div class="info-item"><div class="info-label">Гепатит</div><div class="info-value">{{ patient.hepatitis or 'Нет' }}</div></div>
+                <div class="info-item"><div class="info-label">Почки</div><div class="info-value">{{ patient.kidney or 'Нет' }}</div></div>
+                <div class="info-item"><div class="info-label">Кровотечения</div><div class="info-value">{{ patient.bleeding or 'Нет' }}</div></div>
+                <div class="info-item"><div class="info-label">Кровоточивость дёсен</div><div class="info-value">{{ patient.gum_bleeding or 'Нет' }}</div></div>
+                <div class="info-item"><div class="info-label">Герпес</div><div class="info-value">{{ patient.herpes or 'Нет' }}</div></div>
+                <div class="info-item"><div class="info-label">Анестезия</div><div class="info-value">{{ patient.anesthesia or 'Нормально' }}</div></div>
+                <div class="info-item"><div class="info-label">Другие заболевания</div><div class="info-value">{{ patient.other_diseases or 'Нет' }}</div></div>
+                <div class="info-item"><div class="info-label">Лекарства</div><div class="info-value">{{ patient.medications or 'Нет' }}</div></div>
+                <div class="info-item"><div class="info-label">Источник</div><div class="info-value">{{ patient.source or '—' }}</div></div>
+                <div class="info-item"><div class="info-label">Заметки</div><div class="info-value">{{ patient.notes or 'Нет' }}</div></div>
+            </div>
+        </div>
+
+        <!-- ЛЕЧЕНИЕ -->
+        <div class="tab-panel" id="tab-treatments">
+            <h3 style="margin-bottom:15px;">🦷 История лечения</h3>
+            {% if treatments %}
+            {% for t in treatments %}
+            <div class="treatment-card">
+                <div class="treatment-header" onclick="toggleCollapse(this)" style="cursor:pointer;">
+                    <div style="display:flex;align-items:center;gap:12px;flex:1;">
+                        <div class="collapse-icon">▶</div>
+                        <div style="background:var(--primary);color:white;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">🦷</div>
+                        <div>
+                            <div style="font-weight:700;font-size:15px;">{{ t.treatment_date }}</div>
+                            <div style="font-size:12px;color:var(--text-secondary);">
+                                👨‍⚕️ {{ t.doctor_name or '—' }}
+                                {% if t.diagnosis %} | 📋 {{ t.diagnosis[:50] }}{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+                        <span style="font-weight:700;font-size:15px;">{{ "{:,.0f}".format(t.total) }} сум</span>
+                        <span class="badge {% if t.status == 'done' %}badge-success{% elif t.debt > 0 %}badge-danger{% else %}badge-warning{% endif %}">
+                            {% if t.status == 'done' %}✅ Оплачено{% elif t.debt > 0 %}⚠️ Долг{% else %}🔄 В процессе{% endif %}
+                        </span>
+                    </div>
+                </div>
+                <div class="collapsible-body" style="display:none;">
+                    <div style="display:flex; gap:20px; flex-wrap:wrap; margin-bottom:10px;">
+                        <div><strong>👨‍⚕️ Врач:</strong> {{ t.doctor_name or '—' }}</div>
+                        <div><strong>📅 Дата:</strong> {{ t.treatment_date }}</div>
+                    </div>
+                    
+                    {% if t.diagnosis %}
+                    <div style="background:#f0f7ff; padding:12px 14px; border-radius:8px; margin-bottom:10px; font-size:14px; border-left:3px solid var(--primary);">
+                        <strong>📋 Диагноз:</strong> {{ t.diagnosis }}
+                    </div>
+                    {% endif %}
+                    
+                    {% if t.services %}
+                    <table class="service-table">
+                        <thead><tr><th>🦷 Зуб</th><th>Услуга</th><th>📦 Кол-во</th><th>💰 Цена</th><th>💵 Сумма</th></tr></thead>
+                        <tbody>
+                            {% for s in t.services %}
+                            <tr>
+                                <td>{{ s.tooth_number or '—' }}</td>
+                                <td>{{ s.service_name or 'Услуга' }}</td>
+                                <td>{{ s.quantity or 1 }}</td>
+                                <td>{{ "{:,.0f}".format(s.price or 0) }}</td>
+                                <td><strong>{{ "{:,.0f}".format(s.total or 0) }}</strong></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% endif %}
+                    
+                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap:10px; margin-top:10px;">
+                        <div style="text-align:center;padding:14px;background:#f8f9fa;border-radius:10px;">
+                            <div style="font-size:22px;font-weight:700;color:var(--primary);">{{ "{:,.0f}".format(t.total) }}</div>
+                            <div style="font-size:11px;color:var(--text-secondary);margin-top:4px;">💰 Сумма (сум)</div>
+                        </div>
+                        <div style="text-align:center;padding:14px;background:#f8f9fa;border-radius:10px;">
+                            <div style="font-size:22px;font-weight:700;color:#2e7d32;">{{ "{:,.0f}".format(t.paid) }}</div>
+                            <div style="font-size:11px;color:var(--text-secondary);margin-top:4px;">💳 Оплачено (сум)</div>
+                        </div>
+                        {% if t.debt > 0 %}
+                        <div style="text-align:center;padding:14px;background:#f8f9fa;border-radius:10px;">
+                            <div style="font-size:22px;font-weight:700;color:#c62828;">{{ "{:,.0f}".format(t.debt) }}</div>
+                            <div style="font-size:11px;color:var(--text-secondary);margin-top:4px;">⚠️ Долг (сум)</div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    {% if t.notes %}
+                    <div style="margin-top:10px;font-size:13px;color:var(--text-secondary);padding:10px 14px;background:#fffdf0;border-radius:8px;">
+                        📝 {{ t.notes }}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="actions-bar">
+                        <button class="btn btn-outline btn-sm" onclick="event.stopPropagation(); openEditModal('treatment', {{ t.id }})">✏️ Редактировать</button>
+                        <button class="btn btn-danger btn-sm" onclick="event.stopPropagation(); deleteItem('treatment', {{ t.id }})">🗑️ Удалить</button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="empty-state"><div class="empty-icon">🦷</div><h3>Нет записей о лечении</h3></div>
+            {% endif %}
+        </div>
+
+        <!-- ОРТОПЕДИЯ -->
+        <div class="tab-panel" id="tab-orthopedics">
+            <h3 style="margin-bottom:15px;">🏥 Ортопедические заказы</h3>
+            {% if orthopedics %}
+            {% for o in orthopedics %}
+            <div class="ortho-card">
+                <div class="treatment-header" onclick="toggleCollapse(this)" style="cursor:pointer;">
+                    <div style="display:flex;align-items:center;gap:12px;flex:1;">
+                        <div class="collapse-icon">▶</div>
+                        <div style="background:#7c4dff;color:white;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">🏥</div>
+                        <div>
+                            <div style="font-weight:700;font-size:15px;">Заказ от {{ o.order_date }}</div>
+                            <div style="font-size:12px;color:var(--text-secondary);">
+                                👨‍⚕️ {{ o.doctor_name or '—' }} | 🔧 {{ o.technician_name or '—' }}
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+                        <span class="badge {% if o.status=='closed' %}badge-success{% elif o.status in ['done','ready'] %}badge-info{% elif o.status=='sent' %}badge-warning{% else %}badge-danger{% endif %}">
+                            {% if o.status=='pending' %}⏳ Ожидает
+                            {% elif o.status=='sent' %}📤 У техника
+                            {% elif o.status=='ready' %}✅ Готов
+                            {% elif o.status=='done' %}🏥 Выдан
+                            {% elif o.status=='closed' %}🔒 Закрыт
+                            {% endif %}
+                        </span>
+                        <span style="font-weight:700;font-size:15px;">{{ "{:,.0f}".format(o.total) }} сум</span>
+                    </div>
+                </div>
+                <div class="collapsible-body" style="display:none;">
+                    <div class="card-status-bar">
+                        <span>🔄 Статус:</span>
+                        <select class="status-select" onchange="updateOrthoStatus({{ o.id }}, this.value)">
+                            <option value="pending" {% if o.status=='pending' %}selected{% endif %}>⏳ Ожидает</option>
+                            <option value="sent" {% if o.status=='sent' %}selected{% endif %}>📤 У техника</option>
+                            <option value="ready" {% if o.status=='ready' %}selected{% endif %}>✅ Готов</option>
+                            <option value="done" {% if o.status=='done' %}selected{% endif %}>🏥 Выдан</option>
+                            <option value="closed" {% if o.status=='closed' %}selected{% endif %}>🔒 Закрыт</option>
+                        </select>
+                    </div>
+                    
+                    <div class="ortho-status-bar">
+                        <span class="ortho-step done">📋 Создан</span><span class="ortho-arrow">→</span>
+                        <span class="ortho-step {% if o.status in ['sent','ready','done','closed'] %}done{% elif o.status=='pending' %}current{% endif %}">📤 У техника</span><span class="ortho-arrow">→</span>
+                        <span class="ortho-step {% if o.status in ['ready','done','closed'] %}done{% elif o.status=='sent' %}current{% endif %}">✅ Готов</span><span class="ortho-arrow">→</span>
+                        <span class="ortho-step {% if o.status in ['done','closed'] %}done{% elif o.status=='ready' %}current{% endif %}">🏥 Выдан</span><span class="ortho-arrow">→</span>
+                        <span class="ortho-step {% if o.status=='closed' %}done{% endif %}">🔒 Закрыт</span>
+                    </div>
+                    
+                    {% if o.services %}
+                    <table class="service-table">
+                        <thead><tr><th>🦷 Услуга</th><th>🎨 Цвет</th><th>📦 Кол-во</th><th>💰 Цена</th><th>💵 Сумма</th></tr></thead>
+                        <tbody>
+                            {% for s in o.services %}
+                            <tr>
+                                <td>{{ s.service_name }}</td>
+                                <td>{{ s.tooth_number or '—' }}</td>
+                                <td>{{ s.quantity or 1 }}</td>
+                                <td>{{ "{:,.0f}".format(s.price or 0) }}</td>
+                                <td><strong>{{ "{:,.0f}".format(s.total or 0) }}</strong></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% endif %}
+                    
+                    <div class="detail-grid">
+                        <div><strong>📅 Создан:</strong> {{ o.order_date or '—' }}</div>
+                        <div><strong>⏰ Срок сдачи:</strong> {{ o.due_date or '—' }}</div>
+                        <div><strong>✅ Выдан:</strong> {{ o.completion_date or '—' }}</div>
+                        <div><strong>🔒 Закрыт:</strong> {{ o.closed_date or '—' }}</div>
+                    </div>
+                    
+                    {% if o.notes %}
+                    <div style="margin-top:8px;font-size:13px;color:var(--text-secondary);padding:8px 12px;background:#fffdf0;border-radius:6px;">
+                        <strong>📝 Заметки:</strong> {{ o.notes }}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="finance-box">
+                        <span>💰 Итого: <strong>{{ "{:,.0f}".format(o.total) }} сум</strong></span>
+                        <span>💳 Оплачено: <strong style="color:#2e7d32;">{{ "{:,.0f}".format(o.paid) }} сум</strong></span>
+                        {% if o.debt > 0 %}
+                        <span>⚠️ Долг: <strong style="color:#c62828;">{{ "{:,.0f}".format(o.debt) }} сум</strong></span>
+                        {% else %}
+                        <span>✅ <strong style="color:#2e7d32;">Оплачено полностью</strong></span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="actions-bar">
+                        <button class="btn btn-outline btn-sm" onclick="event.stopPropagation(); openEditModal('ortho', {{ o.id }})">✏️ Редактировать</button>
+                        <button class="btn btn-danger btn-sm" onclick="event.stopPropagation(); deleteItem('ortho', {{ o.id }})">🗑️ Удалить</button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="empty-state"><div class="empty-icon">🏥</div><h3>Нет ортопедических заказов</h3></div>
+            {% endif %}
+        </div>
+
+        <!-- Платежи -->
+        <div class="tab-panel" id="tab-payments">
+            <h3 style="margin-bottom:15px;">💰 История платежей</h3>
+            {% if payments %}
+            {% for p in payments %}
+            <div class="payment-row" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+                <div>
+                    <span style="font-weight:600;">📅 {{ p.payment_date }}</span>
+                    <span style="margin-left:10px;">
+                        {% if p.payment_type == 'cash' %}💵 Наличные
+                        {% elif p.payment_type == 'card' %}💳 Карта
+                        {% elif p.payment_type == 'transfer' %}📱 Перевод
+                        {% endif %}
+                    </span>
+                </div>
+                <div>
+                    <span style="font-weight:700;font-size:16px;color:#2e7d32;">+{{ "{:,.0f}".format(p.amount) }} сум</span>
+                    <span class="badge badge-info" style="margin-left:5px;">{{ 'Ортопедия' if p.category == 'ortho' else 'Лечение' }}</span>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}<div class="empty-state"><div class="empty-icon">💰</div><p>Нет платежей</p></div>{% endif %}
+        </div>
+
+        <!-- Заметки и рецепты -->
+        <div class="tab-panel" id="tab-notes">
+            <h3 style="margin-bottom:15px;">📝 Заметки и рецепты</h3>
+            <div class="note-card" style="background:#fafafa;">
+                <div style="display:flex;gap:10px;margin-bottom:10px;">
+                    <select id="noteType" style="width:auto;padding:8px;">
+                        <option value="note">📝 Заметка</option>
+                        <option value="prescription">🩺 Рецепт</option>
+                    </select>
+                </div>
+                <textarea id="noteContent" rows="4" placeholder="Текст заметки или рецепта..."></textarea>
+                <button class="btn btn-success" style="margin-top:10px;" id="saveNoteBtn" onclick="saveNote()">💾 Сохранить</button>
+            </div>
+            <div style="margin-top:15px;">
+            {% if notes %}
+            {% for n in notes %}
+            <div class="note-card {% if n.type == 'prescription' %}note-prescription{% else %}note-regular{% endif %}">
+                <div class="treatment-header">
+                    <div>
+                        <span class="badge {% if n.type == 'prescription' %}badge-prescription{% else %}badge-info{% endif %}">
+                            {% if n.type == 'prescription' %}🩺 Рецепт{% else %}📝 Заметка{% endif %}
+                        </span>
+                        <span style="margin-left:8px;font-size:13px;color:var(--text-secondary);">{{ n.created_at[:10] }}</span>
+                        <span style="margin-left:8px;font-size:12px;">👤 {{ n.user_name or '—' }}</span>
+                    </div>
+                    <div style="display:flex;gap:5px;">
+                        {% if n.type == 'prescription' %}
+                        <a href="/print/prescription/{{ n.id }}" target="_blank" class="btn btn-outline btn-sm">🖨️ Печать</a>
+                        {% endif %}
+                        <button class="btn btn-danger btn-sm" onclick="deleteNote({{ n.id }})">🗑️</button>
+                    </div>
+                </div>
+                <div class="note-content">{{ n.content }}</div>
+            </div>
+            {% endfor %}
+            {% else %}<div class="empty-state"><div class="empty-icon">📝</div><p>Нет заметок</p></div>{% endif %}
+            </div>
+        </div>
+
+        <!-- Сводка -->
+        <div class="tab-panel" id="tab-summary">
+            <h3 style="margin-bottom:15px;">📊 Сводка</h3>
+            <div class="summary-box">
+                <div class="summary-item"><div class="summary-value">{{ treatments|length + orthopedics|length }}</div><div class="summary-label">Процедур</div></div>
+                <div class="summary-item primary"><div class="summary-value">{{ "{:,.0f}".format(total_cost) }} сум</div><div class="summary-label">Стоимость</div></div>
+                <div class="summary-item success"><div class="summary-value">{{ "{:,.0f}".format(total_paid) }} сум</div><div class="summary-label">Оплачено</div></div>
+                <div class="summary-item {% if debt>0 %}danger{% else %}success{% endif %}"><div class="summary-value">{{ "{:,.0f}".format(debt) }} сум</div><div class="summary-label">{% if debt>0 %}Долг{% else %}Статус{% endif %}</div></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно -->
+<div class="modal-overlay" id="editModal">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="modal-title" id="modalTitle">✏️ Редактирование</div>
+            <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal()">Отмена</button>
+            <button class="btn btn-success" id="modalSaveBtn" onclick="saveEdit()">💾 Сохранить</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentEditType = null, currentEditId = null;
+
+function switchTab(name) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById('tab-' + name).classList.add('active');
+}
+
+function toggleCollapse(header) {
+    const icon = header.querySelector('.collapse-icon');
+    const body = header.parentElement.querySelector('.collapsible-body');
+    if (body.style.display === 'none') { body.style.display = 'block'; icon.classList.add('open'); }
+    else { body.style.display = 'none'; icon.classList.remove('open'); }
+}
+
+function openEditModal(type, id) {
+    currentEditType = type; currentEditId = id;
+    document.getElementById('editModal').classList.add('active');
+    const body = document.getElementById('modalBody');
+    body.innerHTML = '<p style="text-align:center;padding:20px;">Загрузка...</p>';
+
+    if (type === 'treatment') {
+        document.getElementById('modalTitle').textContent = '✏️ Редактирование лечения';
+        fetch('/api/treatments/' + id).then(r => r.json()).then(d => {
+            if (d.success) {
+                const t = d.treatment;
+                let servicesHtml = d.services ? d.services.map(s => `
+                    <tr><td>${s.tooth_number||'—'}</td><td>${s.service_name}</td><td>${s.quantity||1}</td><td>${(s.price||0).toLocaleString()}</td><td>${(s.total||0).toLocaleString()}</td></tr>
+                `).join('') : '';
+                body.innerHTML = `
+                    <label>👨‍⚕️ Врач</label><div class="readonly-field">${t.doctor_name || '—'}</div>
+                    <label>📅 Дата</label><div class="readonly-field">${t.treatment_date || '—'}</div>
+                    ${servicesHtml ? `<label>🦷 Услуги</label><table class="service-table"><thead><tr><th>Зуб</th><th>Услуга</th><th>Кол</th><th>Цена</th><th>Сумма</th></tr></thead><tbody>${servicesHtml}</tbody></table>` : ''}
+                    <label>💰 Сумма</label><div class="readonly-field">${(t.total || 0).toLocaleString()} сум</div>
+                    <label>💳 Оплачено</label><div class="readonly-field">${(t.paid || 0).toLocaleString()} сум</div>
+                    <label>📋 Диагноз</label><textarea id="editDiagnosis">${t.diagnosis || ''}</textarea>
+                    <label>📝 Заметки</label><textarea id="editNotes">${t.notes || ''}</textarea>`;
+            } else { body.innerHTML = '<p style="color:red;">Ошибка загрузки</p>'; }
+        });
+    } else if (type === 'ortho') {
+        document.getElementById('modalTitle').textContent = '✏️ Редактирование заказа';
+        fetch('/api/orthopedics/' + id).then(r => r.json()).then(d => {
+            if (d.success) {
+                const o = d.order;
+                let servicesHtml = o.services ? o.services.map(s => `
+                    <tr><td>${s.service_name}</td><td>${s.tooth_number||'—'}</td><td>${s.quantity||1}</td><td>${(s.price||0).toLocaleString()}</td><td>${(s.total||0).toLocaleString()}</td></tr>
+                `).join('') : '';
+                body.innerHTML = `
+                    <label>👨‍⚕️ Врач</label><div class="readonly-field">${o.doctor_name || '—'}</div>
+                    <label>🔧 Техник</label><div class="readonly-field">${o.technician_name || '—'}</div>
+                    <label>🦷 Услуги</label>
+                    <table class="service-table"><thead><tr><th>Услуга</th><th>Цвет</th><th>Кол</th><th>Цена</th><th>Сумма</th></tr></thead><tbody>${servicesHtml}</tbody></table>
+                    <label>💰 Итого</label><div class="readonly-field">${(o.total || 0).toLocaleString()} сум</div>
+                    <label>⏰ Срок сдачи</label><input type="date" id="editDueDate" value="${o.due_date || ''}">
+                    <label>📝 Заметки</label><textarea id="editNotes">${o.notes || ''}</textarea>`;
+            } else { body.innerHTML = '<p style="color:red;">Ошибка загрузки</p>'; }
+        });
+    }
+}
+
+function saveEdit() {
+    const btn = document.getElementById('modalSaveBtn');
+    btn.textContent = 'Сохранение...'; btn.disabled = true;
+    let url, data;
+    if (currentEditType === 'treatment') {
+        url = '/api/treatments/' + currentEditId + '/update';
+        data = {
+            diagnosis: document.getElementById('editDiagnosis').value,
+            notes: document.getElementById('editNotes').value,
+            status: 'in_progress'
+        };
+    } else {
+        url = '/api/orthopedics/' + currentEditId + '/update';
+        data = {
+            due_date: document.getElementById('editDueDate').value,
+            notes: document.getElementById('editNotes').value,
+            status: 'pending'
+        };
+    }
+    fetch(url, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) })
+    .then(r => r.json()).then(d => {
+        if (d.success) { location.reload(); }
+        else { alert('Ошибка: ' + d.message); btn.textContent = '💾 Сохранить'; btn.disabled = false; }
+    });
+}
+
+function updateOrthoStatus(id, status) {
+    fetch('/api/orthopedics/' + id + '/status', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ status: status })
+    }).then(r => r.json()).then(d => {
+        if (d.success) location.reload();
+        else alert('Ошибка: ' + d.message);
+    });
+}
+
+function saveNote() {
+    const btn = document.getElementById('saveNoteBtn');
+    const content = document.getElementById('noteContent').value.trim();
+    if (!content) { alert('Введите текст!'); return; }
+    
+    btn.disabled = true;
+    btn.textContent = '⏳ Сохранение...';
+    
+    fetch('/api/patient/{{ patient.id }}/notes/add', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ type: document.getElementById('noteType').value, content: content })
+    }).then(r => r.json()).then(d => {
+        if (d.success) { location.reload(); }
+        else { alert('Ошибка: ' + d.message); btn.disabled = false; btn.textContent = '💾 Сохранить'; }
+    });
+}
+
+function deleteNote(id) {
+    if (confirm('Удалить запись?')) {
+        fetch('/api/patient/notes/' + id + '/delete', { method: 'POST' })
+        .then(r => r.json()).then(d => { if (d.success) location.reload(); else alert(d.message); });
+    }
+}
+
+function deleteItem(type, id) {
+    if (confirm(type === 'treatment' ? 'Удалить лечение?' : 'Удалить заказ?')) {
+        fetch('/api/' + (type === 'treatment' ? 'treatments' : 'orthopedics') + '/' + id + '/delete', { method: 'POST' })
+        .then(r => r.json()).then(d => { if (d.success) location.reload(); else alert(d.message); });
+    }
+}
+
+function deletePatient(pid) {
+    if (!confirm('⚠️ Удалить пациента навсегда? Это действие нельзя отменить!')) return;
+    if (!confirm('Подтвердите удаление пациента ' + pid + '?')) return;
+    
+    fetch('/api/patients/' + pid + '/delete', { method: 'POST' })
+    .then(r => r.json()).then(d => {
+        if (d.success) { alert('✅ Пациент удалён'); window.location.href = '/patients'; }
+        else { alert('❌ ' + d.message); }
+    });
+}
+
+function closeModal() { document.getElementById('editModal').classList.remove('active'); }
+document.getElementById('editModal').addEventListener('click', function(e) { if (e.target === this) closeModal(); });
+</script>
+</body>
+</html>

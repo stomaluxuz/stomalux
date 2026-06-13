@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STOMALUX - Отчёты</title>
+    <style>
+        :root { --primary: #2196F3; --success: #4CAF50; --danger: #f44336; --warning: #FF9800; --bg: #f5f7fa; --card: #ffffff; --text: #2c3e50; --border: #e1e8ed; --shadow: 0 2px 12px rgba(0,0,0,0.08); --radius: 12px; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+        .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 260px; background: linear-gradient(180deg, #1a237e, #283593); color: white; padding: 20px; z-index: 100; }
+        .logo { font-size: 24px; font-weight: 700; padding: 20px 0; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px; }
+        .logo span { font-size: 36px; display: block; }
+        .nav-item { display: flex; align-items: center; padding: 14px 20px; margin: 4px 0; border-radius: 10px; cursor: pointer; transition: all 0.3s; text-decoration: none; color: rgba(255,255,255,0.8); font-size: 15px; font-weight: 500; }
+        .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.15); color: white; }
+        .nav-icon { font-size: 20px; margin-right: 12px; width: 24px; text-align: center; }
+        .main-content { margin-left: 260px; padding: 20px; }
+        .page-title { font-size: 24px; font-weight: 700; margin-bottom: 15px; }
+        
+        .tabs { display: flex; gap: 5px; margin-bottom: 15px; background: var(--card); padding: 5px; border-radius: var(--radius); box-shadow: var(--shadow); flex-wrap: wrap; }
+        .tab { padding: 10px 15px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; border: none; background: none; white-space: nowrap; }
+        .tab.active { background: var(--primary); color: white; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        .filters { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; align-items: end; background: var(--card); padding: 15px; border-radius: var(--radius); box-shadow: var(--shadow); }
+        .filter-group { display: flex; flex-direction: column; gap: 4px; }
+        .filter-group label { font-size: 11px; font-weight: 600; color: var(--text-secondary); }
+        .filter-group input, .filter-group select { padding: 8px 12px; border: 2px solid var(--border); border-radius: 8px; font-size: 13px; }
+        
+        .btn { padding: 8px 16px; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-outline { background: white; border: 2px solid var(--primary); color: var(--primary); }
+        .btn-warning { background: var(--warning); color: white; }
+        .btn-sm { padding: 6px 12px; font-size: 12px; }
+        
+        .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; margin-bottom: 15px; }
+        .card h3 { margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid var(--primary); font-size: 16px; }
+        
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 15px; }
+        .stat-card { background: var(--card); padding: 15px; border-radius: var(--radius); box-shadow: var(--shadow); text-align: center; }
+        .stat-value { font-size: 22px; font-weight: 700; }
+        .stat-label { font-size: 11px; color: var(--text-secondary); margin-top: 5px; }
+        
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th { background: #667eea; color: white; padding: 10px; text-align: left; font-size: 12px; }
+        td { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+        tr:hover td { background: #f8f9fa; }
+        .amount { text-align: right; font-weight: 600; }
+
+        @media (max-width: 768px) {
+            .sidebar { width: 70px; padding: 10px; }
+            .nav-text, .logo { display: none; }
+            .main-content { margin-left: 70px; padding: 10px; }
+            .tabs { overflow-x: auto; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="logo"><span>🦷</span>STOMALUX</div>
+    <nav>
+        <a href="/main" class="nav-item"><span class="nav-icon">📊</span><span class="nav-text">Главная</span></a>
+        <a href="/patients" class="nav-item"><span class="nav-icon">👥</span><span class="nav-text">Пациенты</span></a>
+        <a href="/schedule" class="nav-item"><span class="nav-icon">📅</span><span class="nav-text">Расписание</span></a>
+        <a href="/treatment" class="nav-item"><span class="nav-icon">🦷</span><span class="nav-text">Лечение</span></a>
+        <a href="/orthopedics" class="nav-item"><span class="nav-icon">🏥</span><span class="nav-text">Ортопедия</span></a>
+        <a href="/finance" class="nav-item"><span class="nav-icon">💰</span><span class="nav-text">Финансы</span></a>
+        <a href="/reports" class="nav-item active"><span class="nav-icon">📊</span><span class="nav-text">Отчёты</span></a>
+        <a href="/settings" class="nav-item"><span class="nav-icon">⚙️</span><span class="nav-text">Настройки</span></a>
+        <hr style="border-color:rgba(255,255,255,0.1); margin:20px 0;">
+        <div style="padding:8px 15px; color:rgba(255,255,255,0.6); font-size:12px;">👤 {{ user_name }}</div>
+        <a href="/logout" class="nav-item"><span class="nav-icon">🚪</span><span class="nav-text">Выход</span></a>
+    </nav>
+</div>
+
+<div class="main-content">
+    <h1 class="page-title">📊 Отчёты</h1>
+    
+    <div class="tabs">
+        <button class="tab active" onclick="switchTab(event, 'summary')">💰 Сводка</button>
+        {% if permissions.can_reports_doctors or role == 'admin' %}
+        <button class="tab" onclick="switchTab(event, 'doctors')">👨‍⚕️ Врачи</button>
+        {% endif %}
+        {% if permissions.can_reports_details or role == 'admin' %}
+        <button class="tab" onclick="switchTab(event, 'details')">📋 Детали</button>
+        {% endif %}
+        {% if permissions.can_reports_services or role == 'admin' %}
+        <button class="tab" onclick="switchTab(event, 'services')">🦷 Услуги</button>
+        {% endif %}
+        {% if permissions.can_reports_debtors or role == 'admin' %}
+        <button class="tab" onclick="switchTab(event, 'debtors')">👥 Должники</button>
+        {% endif %}
+        {% if permissions.can_reports_salary or role == 'admin' %}
+        <button class="tab" onclick="switchTab(event, 'salary')">💵 Зарплата</button>
+        {% endif %}
+        {% if permissions.can_reports_advanced or role == 'admin' %}
+        <button class="tab" onclick="switchTab(event, 'advanced')">🔬 Продвинутый</button>
+        {% endif %}
+        {% if permissions.can_reports_logs or role == 'admin' %}
+        <button class="tab" onclick="switchTab(event, 'logs')">📝 Журнал</button>
+        {% endif %}
+    </div>
+    
+    <div class="filters" id="filtersBasic">
+        <div class="filter-group"><label>📅 С</label><input type="date" id="dateFrom"></div>
+        <div class="filter-group"><label>📅 По</label><input type="date" id="dateTo"></div>
+        <div class="filter-group"><label>👨‍⚕️ Врач</label><select id="doctorFilter"><option value="all">Все врачи</option></select></div>
+        <button class="btn btn-primary" onclick="loadReport()">🔍 Показать</button>
+        <button class="btn btn-outline" onclick="setPeriod('today')">Сегодня</button>
+        <button class="btn btn-outline" onclick="setPeriod('week')">Неделя</button>
+        <button class="btn btn-outline" onclick="setPeriod('month')">Месяц</button>
+    </div>
+    
+    <div class="filters" id="filtersAdvanced" style="display:none;">
+        <div class="filter-group"><label>📅 С</label><input type="date" id="advDateFrom"></div>
+        <div class="filter-group"><label>📅 По</label><input type="date" id="advDateTo"></div>
+        <div class="filter-group"><label>👨‍⚕️ Врач</label><select id="advDoctorFilter"><option value="all">Все врачи</option></select></div>
+        <div class="filter-group"><label>🔧 Техник</label><select id="advTechnicianFilter"><option value="all">Все техники</option></select></div>
+        <div class="filter-group"><label>🏷️ Тип</label><select id="advTypeFilter"><option value="all">Все</option><option value="treatment">Лечение</option><option value="ortho">Ортопедия</option></select></div>
+        <div class="filter-group"><label>📊 Статус (орто)</label><select id="advStatusFilter"><option value="all">Все</option><option value="pending">Ожидает</option><option value="sent">Отправлен</option><option value="ready">Готов</option><option value="done">Выдан</option><option value="closed">Закрыт</option></select></div>
+        <div class="filter-group"><label>💰 Мин.сумма</label><input type="number" id="advMinAmount" value="0"></div>
+        <button class="btn btn-primary" onclick="loadAdvancedReport()">🔍 Сформировать</button>
+    </div>
+    
+    <div class="filters" id="filtersLogs" style="display:none;">
+        <div class="filter-group"><label>📅 С</label><input type="date" id="logDateFrom"></div>
+        <div class="filter-group"><label>📅 По</label><input type="date" id="logDateTo"></div>
+        <div class="filter-group"><label>👤 Пользователь</label><select id="logUserFilter"><option value="all">Все</option></select></div>
+        <div class="filter-group"><label>⚡ Действие</label><select id="logActionFilter"><option value="all">Все</option></select></div>
+        <button class="btn btn-primary" onclick="loadLogs()">🔍 Показать</button>
+    </div>
+    
+    <div id="tab-summary" class="tab-content active"><div class="stats-grid" id="summaryStats"></div></div>
+    <div id="tab-doctors" class="tab-content"><div class="card"><h3>👨‍⚕️ По врачам</h3><table><thead><tr><th>Врач</th><th>Пациентов</th><th>Сумма</th><th>Оплачено</th><th>Долг</th></tr></thead><tbody id="doctorTable"></tbody></table></div></div>
+    <div id="tab-details" class="tab-content"><div class="card"><h3>📋 Детализация</h3><table><thead><tr><th>Дата</th><th>Врач</th><th>Пациент</th><th>Услуга</th><th>Зуб/Цвет</th><th>Кол-во</th><th>Цена</th><th>Сумма</th></tr></thead><tbody id="detailsTable"></tbody></table></div></div>
+    <div id="tab-services" class="tab-content"><div class="card"><h3>🦷 По услугам</h3><table><thead><tr><th>Услуга</th><th>Категория</th><th>Кол-во</th><th>Сумма</th></tr></thead><tbody id="servicesTable"></tbody></table></div></div>
+    <div id="tab-debtors" class="tab-content"><div class="card"><h3>👥 Должники</h3><table><thead><tr><th>Пациент</th><th>Телефон</th><th>Долг</th></tr></thead><tbody id="debtorsTable"></tbody></table></div></div>
+    <div id="tab-salary" class="tab-content">
+        <div class="card"><h3>💵 Зарплата врачей</h3><table><thead><tr><th>Врач</th><th>Терапия</th><th>Хирургия</th><th>Ортопедия</th><th>Начислено</th><th>Выплачено</th><th>Долг</th><th></th></tr></thead><tbody id="salaryTable"></tbody></table></div>
+        <div class="card"><h3>🔧 Зарплата техников</h3><table><thead><tr><th>Техник</th><th>Начислено</th><th>Выплачено</th><th>Долг</th><th></th></tr></thead><tbody id="techSalaryTable"></tbody></table></div>
+    </div>
+    <div id="tab-advanced" class="tab-content"><div id="advancedContent"></div></div>
+    <div id="tab-logs" class="tab-content"><div class="card"><h3>📝 Журнал действий</h3><table><thead><tr><th>Дата/Время</th><th>Пользователь</th><th>Действие</th><th>Детали</th></tr></thead><tbody id="logsTable"></tbody></table></div></div>
+</div>
+
+<script>
+const role = '{{ role }}';
+const permissions = {{ permissions | tojson }};
+let lastAdvancedData = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    setPeriod('month');
+    loadDoctors();
+    loadTechnicians();
+    loadUsers();
+    loadReport();
+});
+
+function setPeriod(period) {
+    const now = new Date(); let from, to;
+    if (period === 'today') { from = to = now.toISOString().split('T')[0]; }
+    else if (period === 'week') { const d = now.getDay() || 7; const m = new Date(now); m.setDate(now.getDate() - d + 1); from = m.toISOString().split('T')[0]; to = now.toISOString().split('T')[0]; }
+    else if (period === 'month') { from = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0]; to = now.toISOString().split('T')[0]; }
+    document.getElementById('dateFrom').value = from; document.getElementById('dateTo').value = to;
+    document.getElementById('advDateFrom').value = from; document.getElementById('advDateTo').value = to;
+    document.getElementById('logDateFrom').value = from; document.getElementById('logDateTo').value = to;
+}
+
+function loadDoctors() {
+    fetch('/api/doctors').then(r => r.json()).then(data => {
+        if (data.success) {
+            const opts = '<option value="all">Все врачи</option>' + data.doctors.map(d => `<option value="${d.id}">${d.full_name}</option>`).join('');
+            document.getElementById('doctorFilter').innerHTML = opts;
+            document.getElementById('advDoctorFilter').innerHTML = opts;
+        }
+    });
+}
+
+function loadTechnicians() {
+    fetch('/api/technicians').then(r => r.json()).then(data => {
+        if (data.success) document.getElementById('advTechnicianFilter').innerHTML = '<option value="all">Все техники</option>' + data.technicians.map(t => `<option value="${t.id}">${t.full_name}</option>`).join('');
+    });
+}
+
+function loadUsers() {
+    fetch('/api/users').then(r => r.json()).then(data => {
+        if (data.success) document.getElementById('logUserFilter').innerHTML = '<option value="all">Все</option>' + data.users.map(u => `<option value="${u.id}">${u.full_name}</option>`).join('');
+    });
+}
+
+function switchTab(event, tab) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById('tab-' + tab).classList.add('active');
+    document.getElementById('filtersBasic').style.display = ['summary','doctors','details','services','debtors','salary'].includes(tab) ? 'flex' : 'none';
+    document.getElementById('filtersAdvanced').style.display = tab === 'advanced' ? 'flex' : 'none';
+    document.getElementById('filtersLogs').style.display = tab === 'logs' ? 'flex' : 'none';
+    if (tab === 'advanced') loadAdvancedReport();
+    if (tab === 'logs') loadLogs();
+}
+
+function loadReport() {
+    const params = new URLSearchParams({
+        date_from: document.getElementById('dateFrom').value,
+        date_to: document.getElementById('dateTo').value,
+        doctor_id: document.getElementById('doctorFilter').value
+    });
+    fetch('/api/reports/full?' + params).then(r => r.json()).then(data => {
+        if (!data.success) return;
+        const s = data.summary || {};
+        document.getElementById('summaryStats').innerHTML = `
+            <div class="stat-card"><div class="stat-value" style="color:#2e7d32;">${(s.total_revenue||0).toLocaleString()}</div><div class="stat-label">💰 Выручка</div></div>
+            <div class="stat-card"><div class="stat-value" style="color:#1565C0;">${s.patients_count||0}</div><div class="stat-label">👥 Пациентов</div></div>
+            <div class="stat-card"><div class="stat-value">${(s.cash||0).toLocaleString()}</div><div class="stat-label">💵 Нал</div></div>
+            <div class="stat-card"><div class="stat-value">${(s.card||0).toLocaleString()}</div><div class="stat-label">💳 Карта</div></div>
+            <div class="stat-card"><div class="stat-value">${(s.transfer||0).toLocaleString()}</div><div class="stat-label">📱 Перевод</div></div>
+            <div class="stat-card"><div class="stat-value" style="color:#c62828;">${(s.total_debt||0).toLocaleString()}</div><div class="stat-label">❌ Долги</div></div>`;
+        document.getElementById('doctorTable').innerHTML = (data.doctors||[]).map(d => `<tr><td>👨‍⚕️ ${d.full_name}</td><td>${d.patients||0}</td><td class="amount">${(d.total||0).toLocaleString()}</td><td class="amount" style="color:#2e7d32;">${(d.paid||0).toLocaleString()}</td><td class="amount" style="color:#c62828;">${(d.debt||0).toLocaleString()}</td></tr>`).join('') || '<tr><td colspan="5">Нет данных</td></tr>';
+        document.getElementById('detailsTable').innerHTML = (data.doctor_details||[]).map(d => `<tr><td>${(d.treatment_date||'').substring(0,10)}</td><td>${d.doctor_name}</td><td>${d.patient_name}</td><td>${d.service_name}</td><td>${d.tooth_number||'-'}</td><td>${d.quantity||1}</td><td class="amount">${(d.price||0).toLocaleString()}</td><td class="amount" style="font-weight:700;">${(d.total||0).toLocaleString()}</td></tr>`).join('') || '<tr><td colspan="8">Нет данных</td></tr>';
+        document.getElementById('servicesTable').innerHTML = (data.services||[]).map(s => `<tr><td>${s.name}</td><td>${s.category}</td><td>${s.count||0}</td><td class="amount">${(s.total||0).toLocaleString()}</td></tr>`).join('') || '<tr><td colspan="4">Нет данных</td></tr>';
+        document.getElementById('debtorsTable').innerHTML = (data.debtors||[]).map(d => `<tr><td><a href="/patient/${d.id}">${d.full_name}</a></td><td>${d.phone||'-'}</td><td class="amount" style="color:#c62828;font-weight:700;">${(d.debt||0).toLocaleString()}</td></tr>`).join('') || '<tr><td colspan="3">Нет должников 🎉</td></tr>';
+        document.getElementById('salaryTable').innerHTML = (data.salary||[]).map(d => `<tr><td>${d.full_name}</td><td class="amount">${(d.therapy_sum||0).toLocaleString()}</td><td class="amount">${(d.surgery_sum||0).toLocaleString()}</td><td class="amount">${(d.ortho_sum||0).toLocaleString()}</td><td class="amount" style="color:#2e7d32;">${(d.total_salary||0).toLocaleString()}</td><td class="amount">${(d.paid||0).toLocaleString()}</td><td class="amount" style="color:#c62828;">${(d.debt||0).toLocaleString()}</td><td>${role==='admin'&&d.debt>0?`<button class="btn btn-warning btn-sm" onclick="payDoctor(${d.id},${d.debt})">💵</button>`:role==='admin'?'✅':'🔒'}</td></tr>`).join('') || '<tr><td colspan="8">Нет данных</td></tr>';
+        document.getElementById('techSalaryTable').innerHTML = (data.technician_salary||[]).map(t => `<tr><td>🔧 ${t.full_name}</td><td class="amount">${(t.total||0).toLocaleString()}</td><td class="amount">${(t.paid||0).toLocaleString()}</td><td class="amount" style="color:#c62828;">${(t.debt||0).toLocaleString()}</td><td>${role==='admin'&&t.debt>0?`<button class="btn btn-warning btn-sm" onclick="payTechnician(${t.id},${t.debt})">💵</button>`:role==='admin'?'✅':'🔒'}</td></tr>`).join('') || '<tr><td colspan="5">Нет данных</td></tr>';
+    });
+}
+
+function loadAdvancedReport() {
+    const params = new URLSearchParams({
+        date_from: document.getElementById('advDateFrom').value,
+        date_to: document.getElementById('advDateTo').value,
+        doctor_id: document.getElementById('advDoctorFilter').value,
+        technician_id: document.getElementById('advTechnicianFilter').value,
+        type: document.getElementById('advTypeFilter').value,
+        status: document.getElementById('advStatusFilter').value,
+        min_amount: document.getElementById('advMinAmount').value
+    });
+    fetch('/api/reports/advanced?' + params).then(r => r.json()).then(data => {
+        if (!data.success) return;
+        lastAdvancedData = data;
+        const sc = data.summary_cat || {};
+        const docs = data.doctors || [];
+        const techs = data.technicians || [];
+        const servs = data.services || [];
+        const dets = data.details || [];
+        
+        let html = `
+            <div style="display:flex; justify-content:flex-end; margin-bottom:10px;">
+                <button class="btn btn-success" onclick="exportToExcel()">📥 Выгрузить в Excel</button>
+            </div>
+            <div class="card"><h3>📊 Сводка по категориям</h3>
+                <table><tr><th>Категория</th><th>Кол-во услуг</th><th>Сумма</th></tr>
+                <tr><td>🦷 Терапия</td><td>${sc.therapy_count||0}</td><td class="amount">${(sc.therapy_sum||0).toLocaleString()} сум</td></tr>
+                <tr><td>🔪 Хирургия</td><td>${sc.surgery_count||0}</td><td class="amount">${(sc.surgery_sum||0).toLocaleString()} сум</td></tr>
+                <tr><td>🏥 Ортопедия</td><td>${sc.ortho_count||0}</td><td class="amount">${(sc.ortho_sum||0).toLocaleString()} сум</td></tr>
+                <tr style="font-weight:700;background:#f0f0f0;"><td>💰 Итого</td><td>${(sc.therapy_count||0)+(sc.surgery_count||0)+(sc.ortho_count||0)}</td><td class="amount">${((sc.therapy_sum||0)+(sc.surgery_sum||0)+(sc.ortho_sum||0)).toLocaleString()} сум</td></tr></table></div>
+            <div class="card"><h3>👨‍⚕️ По врачам</h3>
+                <table><tr><th>Врач</th><th>Терапия</th><th>Хирургия</th><th>Ортопедия</th><th>Заказов орто</th><th>Всего</th></tr>
+                ${docs.map(d => `<tr><td>${d.full_name}</td><td class="amount">${(d.therapy_sum||0).toLocaleString()}</td><td class="amount">${(d.surgery_sum||0).toLocaleString()}</td><td class="amount">${(d.ortho_sum||0).toLocaleString()}</td><td>${d.ortho_orders||0}</td><td class="amount" style="font-weight:700;">${(d.total||0).toLocaleString()}</td></tr>`).join('')}</table></div>
+            <div class="card"><h3>🔧 По техникам</h3>
+                <table><tr><th>Техник</th><th>Заказов</th><th>Услуг</th><th>Начислено</th></tr>
+                ${techs.map(t => `<tr><td>${t.full_name}</td><td>${t.orders||0}</td><td>${t.services||0}</td><td class="amount">${(t.total||0).toLocaleString()} сум</td></tr>`).join('') || '<tr><td colspan="4">Нет данных</td></tr>'}</table></div>
+            <div class="card"><h3>🦷 Топ услуг</h3>
+                <table><tr><th>Услуга</th><th>Категория</th><th>Кол-во</th><th>Сумма</th></tr>
+                ${servs.map(s => `<tr><td>${s.name}</td><td>${s.category}</td><td>${s.count||0}</td><td class="amount">${(s.total||0).toLocaleString()} сум</td></tr>`).join('') || '<tr><td colspan="4">Нет данных</td></tr>'}</table></div>
+            <div class="card"><h3>📋 Детально (${dets.length} записей)</h3>
+                <div style="overflow-x:auto;"><table><tr><th>Дата</th><th>Тип</th><th>Врач</th><th>Пациент</th><th>Телефон</th><th>Услуга</th><th>Цвет/Зуб</th><th>Кол</th><th>Цена</th><th>Сумма</th><th>Оплачено</th><th>Долг</th><th>Статус</th><th>Техник</th></tr>
+                ${dets.map(d => `<tr><td>${(d.treatment_date||'').substring(0,10)}</td><td>${d.type}</td><td>${d.doctor_name}</td><td>${d.patient_name}</td><td>${d.patient_phone||'-'}</td><td>${d.service_name}</td><td>${d.tooth_number||'-'}</td><td>${d.quantity||1}</td><td class="amount">${(d.price||0).toLocaleString()}</td><td class="amount" style="font-weight:700;">${(d.total||0).toLocaleString()}</td><td class="amount" style="color:#2e7d32;">${(d.paid||0).toLocaleString()}</td><td class="amount" style="color:#c62828;">${(d.debt||0).toLocaleString()}</td><td>${d.status||'-'}</td><td>${d.technician_name||'-'}</td></tr>`).join('')}</table></div></div>`;
+        document.getElementById('advancedContent').innerHTML = html;
+    });
+}
+
+function exportToExcel() {
+    if (!lastAdvancedData || !lastAdvancedData.details || !lastAdvancedData.details.length) { alert('Нет данных!'); return; }
+    const dets = lastAdvancedData.details;
+    let csv = '\uFEFFДата;Тип;Статус;Врач;Пациент;Телефон;ID пациента;Услуга;Категория;Цвет/Зуб;Кол-во;Цена;Цена техника;Сумма;Оплачено;Долг;Диагноз;Заметки;Срок сдачи;Выдано;Закрыто;Техник\n';
+    dets.forEach(d => { csv += `${(d.treatment_date||'').substring(0,10)};${d.type};${d.status||''};${d.doctor_name};${d.patient_name};${d.patient_phone||''};${d.patient_id||''};${d.service_name};${d.service_category||''};${d.tooth_number||''};${d.quantity||1};${d.price||0};${d.technician_price||0};${d.total||0};${d.paid||0};${d.debt||0};${(d.diagnosis||'').replace(/;/g,',')};${(d.notes||'').replace(/;/g,',')};${(d.due_date||'').substring(0,10)};${(d.completion_date||'').substring(0,10)};${(d.closed_date||'').substring(0,10)};${d.technician_name||''}\n`; });
+    csv += '\n\nСВОДКА\nКатегория;Кол-во;Сумма\n';
+    const sc = lastAdvancedData.summary_cat || {};
+    csv += `Терапия;${sc.therapy_count||0};${sc.therapy_sum||0}\nХирургия;${sc.surgery_count||0};${sc.surgery_sum||0}\nОртопедия;${sc.ortho_count||0};${sc.ortho_sum||0}\n`;
+    csv += '\nПО ВРАЧАМ\nВрач;Терапия;Хирургия;Ортопедия;Заказов;Всего\n';
+    (lastAdvancedData.doctors||[]).forEach(d => { csv += `${d.full_name};${d.therapy_sum||0};${d.surgery_sum||0};${d.ortho_sum||0};${d.ortho_orders||0};${d.total||0}\n`; });
+    csv += '\nТОП УСЛУГ\nУслуга;Категория;Кол-во;Сумма\n';
+    (lastAdvancedData.services||[]).forEach(s => { csv += `${s.name};${s.category};${s.count||0};${s.total||0}\n`; });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = `Отчёт_STOMALUX_${document.getElementById('advDateFrom').value}_${document.getElementById('advDateTo').value}.csv`;
+    a.click(); URL.revokeObjectURL(url);
+}
+
+function loadLogs() {
+    const params = new URLSearchParams({
+        date_from: document.getElementById('logDateFrom').value,
+        date_to: document.getElementById('logDateTo').value,
+        user_id: document.getElementById('logUserFilter').value,
+        action: document.getElementById('logActionFilter').value
+    });
+    fetch('/api/reports/logs?' + params).then(r => r.json()).then(data => {
+        if (!data.success) return;
+        const actionNames = {
+            'login':'🔑 Вход','logout':'🚪 Выход','create_patient':'👤 Создан пациент','update_patient':'✏️ Обновлён пациент',
+            'create_user':'👥 Создан пользователь','delete_user':'🗑️ Удалён пользователь',
+            'create_doctor':'👨‍⚕️ Добавлен врач','delete_doctor':'🗑️ Удалён врач',
+            'create_technician':'🔧 Добавлен техник','delete_technician':'🗑️ Удалён техник',
+            'create_service':'🦷 Добавлена услуга','delete_service':'🗑️ Удалена услуга',
+            'create_treatment':'🦷 Создано лечение','delete_treatment':'🗑️ Удалено лечение','update_treatment':'✏️ Изменено лечение',
+            'create_ortho':'🏥 Создан заказ','delete_ortho':'🗑️ Удалён заказ','update_ortho':'✏️ Изменён заказ','update_ortho_status':'🔄 Статус заказа',
+            'accept_payment':'💰 Принята оплата','pay_doctor':'💵 Выплата врачу','pay_technician':'💵 Выплата технику',
+            'add_expense':'📉 Добавлен расход','update_settings':'⚙️ Настройки','create_appointment':'📅 Создана запись',
+            'add_note':'📝 Заметка/Рецепт','update_permissions':'🔐 Права доступа','delete_patient':'🗑️ Удалён пациент'
+        };
+        document.getElementById('logsTable').innerHTML = (data.logs||[]).map(l => {
+            const an = actionNames[l.action] || l.action;
+            return `<tr><td>${(l.created_at||'').substring(0,16)}</td><td>${l.user_name||'Система'}</td><td>${an}</td><td style="font-size:12px;color:var(--text-secondary);">${l.details||''}</td></tr>`;
+        }).join('') || '<tr><td colspan="4">Нет записей</td></tr>';
+    });
+}
+
+function payDoctor(id, max) {
+    const a = prompt('Сумма выплаты:', max);
+    if (!a || parseInt(a) <= 0 || parseInt(a) > max) return;
+    fetch(`/api/doctors/${id}/pay`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount:parseInt(a)})})
+    .then(r=>r.json()).then(r=>{alert(r.success?'✅ '+r.message:'❌ '+r.message);if(r.success)loadReport();});
+}
+
+function payTechnician(id, max) {
+    const a = prompt('Сумма выплаты:', max);
+    if (!a || parseInt(a) <= 0 || parseInt(a) > max) return;
+    fetch('/api/technicians/pay', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({technician_id:id,amount:parseInt(a)})})
+    .then(r=>r.json()).then(r=>{alert(r.success?'✅ '+r.message:'❌ '+r.message);if(r.success)loadReport();});
+}
+</script>
+</body>
+</html>

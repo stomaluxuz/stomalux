@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STOMALUX - Расписание</title>
+    <style>
+        :root { --primary: #2196F3; --success: #4CAF50; --danger: #f44336; --warning: #FF9800; --bg: #f5f7fa; --card: #ffffff; --text: #2c3e50; --border: #e1e8ed; --shadow: 0 2px 12px rgba(0,0,0,0.08); --radius: 12px; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+        .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 260px; background: linear-gradient(180deg, #1a237e, #283593); color: white; padding: 20px; z-index: 100; }
+        .logo { font-size: 24px; font-weight: 700; padding: 20px 0; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px; }
+        .logo span { font-size: 36px; display: block; }
+        .nav-item { display: flex; align-items: center; padding: 14px 20px; margin: 4px 0; border-radius: 10px; cursor: pointer; transition: all 0.3s; text-decoration: none; color: rgba(255,255,255,0.8); font-size: 15px; font-weight: 500; }
+        .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.15); color: white; }
+        .nav-icon { font-size: 20px; margin-right: 12px; width: 24px; text-align: center; }
+
+        .main-content { margin-left: 260px; padding: 20px; }
+        .page-title { font-size: 24px; font-weight: 700; margin-bottom: 20px; }
+
+        .top-panel { display: flex; gap: 15px; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
+        .btn { padding: 10px 20px; border: none; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s; text-decoration: none; display: inline-block; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: #1565C0; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { background: #2e7d32; }
+        .btn-outline { background: white; color: var(--primary); border: 2px solid var(--primary); }
+
+        .date-nav { display: flex; align-items: center; gap: 10px; background: var(--card); padding: 8px 15px; border-radius: 50px; box-shadow: var(--shadow); }
+        .date-nav button { background: none; border: none; font-size: 20px; cursor: pointer; padding: 5px 10px; border-radius: 50%; }
+        .date-nav button:hover { background: #f0f0f0; }
+        .date-nav .date-text { font-weight: 600; font-size: 16px; min-width: 200px; text-align: center; }
+
+        .schedule-grid { display: flex; gap: 20px; overflow-x: auto; }
+        
+        .doctor-column { min-width: 350px; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+        .doctor-header { padding: 15px 20px; font-weight: 700; font-size: 16px; border-bottom: 2px solid var(--primary); display: flex; align-items: center; gap: 10px; }
+        .doctor-header .specialty { font-size: 12px; color: var(--text-secondary); font-weight: 400; }
+        
+        .time-slots { max-height: 700px; overflow-y: auto; }
+        .time-slot { padding: 10px 20px; border-bottom: 1px solid var(--border); cursor: pointer; transition: all 0.2s; position: relative; min-height: 70px; }
+        .time-slot:hover { background: #f8f9fa; }
+        .time-slot.free { border-left: 3px solid #e0e0e0; }
+        .time-slot.booked { border-left: 3px solid var(--primary); background: #f0f7ff; }
+        .time-slot.done { border-left: 3px solid var(--success); background: #f1f8e9; }
+        .time-slot.cancelled { border-left: 3px solid var(--danger); background: #fce4ec; opacity: 0.6; }
+        
+        .time-label { font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
+        .appointment-info { font-size: 13px; }
+        .appointment-patient { font-weight: 600; }
+        .appointment-reason { font-size: 11px; color: var(--text-secondary); }
+        .appointment-status { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; margin-top: 5px; }
+        .status-scheduled { background: #e3f2fd; color: #1565C0; }
+        .status-arrived { background: #fff3e0; color: #e65100; }
+        .status-done { background: #e8f5e9; color: #2e7d32; }
+        .status-cancelled { background: #fce4ec; color: #c62828; }
+
+        .add-btn { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border-radius: 50%; background: var(--success); color: white; border: none; cursor: pointer; font-size: 18px; display: none; align-items: center; justify-content: center; }
+        .time-slot.free:hover .add-btn { display: flex; }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
+        .modal.active { display: flex; }
+        .modal-content { background: white; padding: 30px; border-radius: var(--radius); width: 500px; max-height: 80vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        .modal h3 { margin-bottom: 20px; }
+        .modal .form-group { margin-bottom: 15px; }
+        .modal label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 13px; color: var(--text-secondary); }
+        .modal input, .modal select, .modal textarea { width: 100%; padding: 12px; border: 2px solid var(--border); border-radius: 8px; font-size: 14px; font-family: inherit; }
+        .modal input:focus, .modal select:focus { border-color: var(--primary); outline: none; }
+        .modal .btn-row { display: flex; gap: 10px; margin-top: 20px; }
+        
+        .alert { padding: 10px; border-radius: 8px; margin-bottom: 15px; display: none; font-size: 13px; }
+        .alert-success { background: #e8f5e9; color: #2e7d32; display: block; }
+        .alert-error { background: #fce4ec; color: #c62828; display: block; }
+
+        @media (max-width: 768px) {
+            .sidebar { width: 70px; padding: 10px; }
+            .nav-text, .logo { display: none; }
+            .main-content { margin-left: 70px; }
+            .schedule-grid { flex-direction: column; }
+            .doctor-column { min-width: auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo"><span>🦷</span>STOMALUX</div>
+        <nav>
+            <a href="/main" class="nav-item"><span class="nav-icon">📊</span><span class="nav-text">Главная</span></a>
+            <a href="/patients" class="nav-item"><span class="nav-icon">👥</span><span class="nav-text">Пациенты</span></a>
+            <a href="/schedule" class="nav-item active"><span class="nav-icon">📅</span><span class="nav-text">Расписание</span></a>
+            <a href="/treatment" class="nav-item"><span class="nav-icon">🦷</span><span class="nav-text">Лечение</span></a>
+            <a href="/orthopedics" class="nav-item"><span class="nav-icon">🏥</span><span class="nav-text">Ортопедия</span></a>
+            <a href="/finance" class="nav-item"><span class="nav-icon">💰</span><span class="nav-text">Финансы</span></a>
+            <a href="/reports" class="nav-item"><span class="nav-icon">📊</span><span class="nav-text">Отчёты</span></a>
+            <a href="/settings" class="nav-item"><span class="nav-icon">⚙️</span><span class="nav-text">Настройки</span></a>
+            <hr style="border-color:rgba(255,255,255,0.1); margin:20px 0;">
+            <div style="padding:8px 15px; color:rgba(255,255,255,0.6); font-size:12px; border-top:1px solid rgba(255,255,255,0.1); padding-top:15px;">👤 {{ user_name }}</div>
+            <a href="/logout" class="nav-item"><span class="nav-icon">🚪</span><span class="nav-text">Выход</span></a>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <h1 class="page-title">📅 Расписание</h1>
+        <div id="alertBox" class="alert"></div>
+        
+        <div class="top-panel">
+            <div class="date-nav">
+                <button onclick="changeDate(-1)">◀</button>
+                <span class="date-text" id="dateText"></span>
+                <button onclick="changeDate(1)">▶</button>
+                <button onclick="goToday()" style="font-size:14px;">Сегодня</button>
+            </div>
+            <button class="btn btn-primary" onclick="openAddModal()">➕ Новая запись</button>
+        </div>
+
+        <div class="schedule-grid" id="scheduleGrid"></div>
+    </div>
+
+    <!-- Модальное окно -->
+    <div class="modal" id="addModal">
+        <div class="modal-content">
+            <h3 id="modalTitle">➕ Новая запись</h3>
+            <div id="modalAlert" class="alert"></div>
+            <form id="appointmentForm">
+                <input type="hidden" id="editId">
+                
+                <div class="form-group">
+                    <label>👤 Пациент *</label>
+                    <input type="text" id="patientSearch" placeholder="🔍 Поиск пациента..." oninput="searchPatientsModal()">
+                    <div id="patientResults" style="max-height:150px;overflow-y:auto;"></div>
+                    <div id="selectedPatientInfo" style="margin-top:5px;"></div>
+                </div>
+                
+                <div class="form-group"><label>👨‍⚕️ Врач *</label><select id="doctorSelect"></select></div>
+                <div class="form-group"><label>📅 Дата *</label><input type="date" id="appDate"></div>
+                
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <div class="form-group"><label>⏰ Время</label><input type="time" id="appTime" value="09:00" min="08:00" max="21:30"></div>
+                    <div class="form-group"><label>⏱️ Длительность (мин)</label><select id="appDuration"><option value="30">30 мин</option><option value="45">45 мин</option><option value="60">60 мин</option><option value="90">90 мин</option></select></div>
+                </div>
+                
+                <div class="form-group"><label>📋 Тип приёма</label><select id="appType"><option value="first">Первичный</option><option value="repeat">Повторный</option><option value="consultation">Консультация</option></select></div>
+                <div class="form-group"><label>📝 Причина</label><input type="text" id="appReason" placeholder="Причина визита..."></div>
+                <div class="form-group"><label>📌 Статус</label><select id="appStatus"><option value="scheduled">Записан</option><option value="arrived">Пришёл</option><option value="done">Выполнено</option><option value="cancelled">Отменён</option></select></div>
+                
+                <div class="btn-row">
+                    <button type="submit" class="btn btn-success" style="flex:1;">💾 Сохранить</button>
+                    <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeModal()">❌ Отмена</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentDate = new Date(); let selectedPatientId = null; let allDoctors = [];
+
+        document.addEventListener('DOMContentLoaded', () => { document.getElementById('appDate').value = formatDate(currentDate); loadSchedule(); loadDoctors(); });
+
+        function formatDate(date) { return date.toISOString().split('T')[0]; }
+        function formatDateDisplay(date) { return date.toLocaleDateString('ru-RU', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }); }
+        function changeDate(days) { currentDate.setDate(currentDate.getDate() + days); document.getElementById('appDate').value = formatDate(currentDate); loadSchedule(); }
+        function goToday() { currentDate = new Date(); document.getElementById('appDate').value = formatDate(currentDate); loadSchedule(); }
+
+        function loadDoctors() {
+            fetch('/api/doctors').then(r => r.json()).then(data => {
+                if (data.success) { allDoctors = data.doctors; const select = document.getElementById('doctorSelect'); select.innerHTML = '<option value="">Выберите врача</option>' + data.doctors.map(d => `<option value="${d.id}">${d.full_name}</option>`).join(''); }
+            });
+        }
+
+        function loadSchedule() {
+            document.getElementById('dateText').textContent = formatDateDisplay(currentDate);
+            const date = formatDate(currentDate);
+            fetch(`/api/appointments?date=${date}`).then(r => r.json()).then(data => { if (data.success) renderSchedule(data.doctors, data.appointments); });
+        }
+
+        function renderSchedule(doctors, appointments) {
+            const grid = document.getElementById('scheduleGrid');
+            const timeSlots = [];
+            for (let h = 8; h < 22; h++) { for (let m = 0; m < 60; m += 30) { timeSlots.push(`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`); } }
+            
+            grid.innerHTML = doctors.map(doctor => {
+                const docApps = appointments.filter(a => a.doctor_id === doctor.id);
+                const slotsHTML = timeSlots.map(time => {
+                    const app = docApps.find(a => a.start_time === time);
+                    if (app) {
+                        return `<div class="time-slot booked ${app.status}" onclick="editAppointment(${app.id})"><div class="time-label">${time}</div><div class="appointment-info"><div class="appointment-patient">${app.patient_name}</div><div class="appointment-reason">${app.reason || '-'}</div><span class="appointment-status status-${app.status}">${getStatusName(app.status)}</span></div></div>`;
+                    } else {
+                        return `<div class="time-slot free" onclick="openAddModal('${doctor.id}', '${time}')"><div class="time-label">${time}</div><div style="color:#ccc; font-size:13px;">Свободно</div><button class="add-btn">+</button></div>`;
+                    }
+                }).join('');
+                return `<div class="doctor-column"><div class="doctor-header">👨‍⚕️ ${doctor.full_name}<span class="specialty">${doctor.specialty || ''}</span></div><div class="time-slots">${slotsHTML}</div></div>`;
+            }).join('');
+        }
+
+        function getStatusName(status) { const n = { scheduled: 'Записан', arrived: 'Пришёл', done: 'Выполнено', cancelled: 'Отменён' }; return n[status] || status; }
+
+        function openAddModal(doctorId = '', time = '') {
+            document.getElementById('editId').value = ''; document.getElementById('modalTitle').textContent = '➕ Новая запись';
+            document.getElementById('appointmentForm').reset(); document.getElementById('appDate').value = formatDate(currentDate);
+            document.getElementById('appTime').value = time || '09:00'; if (doctorId) document.getElementById('doctorSelect').value = doctorId;
+            selectedPatientId = null; document.getElementById('selectedPatientInfo').innerHTML = '';
+            document.getElementById('patientSearch').value = ''; document.getElementById('patientResults').innerHTML = '';
+            document.getElementById('addModal').classList.add('active');
+        }
+
+        function editAppointment(id) {
+            fetch(`/api/appointments/${id}`).then(r => r.json()).then(data => {
+                if (data.success) {
+                    const app = data.appointment;
+                    document.getElementById('editId').value = app.id; document.getElementById('modalTitle').textContent = '✏️ Редактировать запись';
+                    document.getElementById('appDate').value = app.appointment_date; document.getElementById('appTime').value = app.start_time;
+                    document.getElementById('appDuration').value = app.duration; document.getElementById('appType').value = app.type || 'first';
+                    document.getElementById('appReason').value = app.reason || ''; document.getElementById('appStatus').value = app.status;
+                    document.getElementById('doctorSelect').value = app.doctor_id; selectedPatientId = app.patient_id;
+                    document.getElementById('selectedPatientInfo').innerHTML = `<div style="background:#e8f5e9;padding:8px;border-radius:6px;">✅ ${app.patient_name}</div>`;
+                    document.getElementById('patientSearch').value = app.patient_name; document.getElementById('addModal').classList.add('active');
+                }
+            });
+        }
+
+        function closeModal() { document.getElementById('addModal').classList.remove('active'); }
+
+        let searchTimeout;
+        function searchPatientsModal() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                const query = document.getElementById('patientSearch').value.trim();
+                if (query.length < 2) return;
+                fetch(`/api/patients/search?q=${encodeURIComponent(query)}`).then(r => r.json()).then(data => {
+                    if (data.success) document.getElementById('patientResults').innerHTML = data.patients.map(p => `<div style="padding:8px;border:1px solid #eee;margin-bottom:3px;border-radius:4px;cursor:pointer;" onclick="selectPatientModal('${p.id}','${p.full_name.replace(/'/g,"\\'")}')"><strong>${p.full_name}</strong> | ${p.id}</div>`).join('');
+                });
+            }, 300);
+        }
+
+        function selectPatientModal(id, name) {
+            selectedPatientId = id;
+            document.getElementById('selectedPatientInfo').innerHTML = `<div style="background:#e8f5e9;padding:8px;border-radius:6px;">✅ ${name}</div>`;
+            document.getElementById('patientResults').innerHTML = ''; document.getElementById('patientSearch').value = name;
+        }
+
+        document.getElementById('appointmentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (!selectedPatientId) { showModalAlert('Выберите пациента!', 'error'); return; }
+            if (!document.getElementById('doctorSelect').value) { showModalAlert('Выберите врача!', 'error'); return; }
+            
+            const data = { patient_id: selectedPatientId, doctor_id: document.getElementById('doctorSelect').value, appointment_date: document.getElementById('appDate').value, start_time: document.getElementById('appTime').value, duration: document.getElementById('appDuration').value, type: document.getElementById('appType').value, reason: document.getElementById('appReason').value, status: document.getElementById('appStatus').value };
+            const editId = document.getElementById('editId').value;
+            const url = editId ? `/api/appointments/${editId}/update` : '/api/appointments/add';
+            
+            fetch(url, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) })
+                .then(r => r.json()).then(result => { if (result.success) { closeModal(); loadSchedule(); showAlert('✅ ' + result.message, 'success'); } else { showModalAlert('❌ ' + result.message, 'error'); } });
+        });
+
+        function showAlert(msg, type) { const alert = document.getElementById('alertBox'); alert.className = 'alert alert-' + type; alert.textContent = msg; setTimeout(() => alert.className = 'alert', 3000); }
+        function showModalAlert(msg, type) { const alert = document.getElementById('modalAlert'); alert.className = 'alert alert-' + type; alert.textContent = msg; }
+    </script>
+</body>
+</html>

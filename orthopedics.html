@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STOMALUX - Ортопедия</title>
+    <style>
+        :root { --primary: #2196F3; --success: #4CAF50; --danger: #f44336; --warning: #FF9800; --bg: #f5f7fa; --card: #ffffff; --text: #2c3e50; --text-secondary: #7f8c8d; --border: #e1e8ed; --shadow: 0 2px 12px rgba(0,0,0,0.08); --radius: 12px; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+        
+        .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 260px; background: linear-gradient(180deg, #1a237e, #283593); color: white; padding: 20px; z-index: 100; }
+        .logo { font-size: 24px; font-weight: 700; padding: 20px 0; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px; }
+        .logo span { font-size: 36px; display: block; }
+        .nav-item { display: flex; align-items: center; padding: 14px 20px; margin: 4px 0; border-radius: 10px; text-decoration: none; color: rgba(255,255,255,0.8); font-size: 15px; }
+        .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.15); color: white; }
+        .nav-icon { font-size: 20px; margin-right: 12px; width: 24px; text-align: center; }
+        
+        .main-content { margin-left: 260px; padding: 20px; }
+        .page-title { font-size: 24px; font-weight: 700; margin-bottom: 15px; }
+        
+        .tabs { display: flex; gap: 5px; margin-bottom: 15px; background: var(--card); padding: 5px; border-radius: var(--radius); box-shadow: var(--shadow); flex-wrap: wrap; }
+        .tab { padding: 10px 15px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; border: none; background: none; }
+        .tab.active { background: var(--primary); color: white; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        .new-order-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        
+        .panel { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 15px; display: flex; flex-direction: column; overflow: hidden; }
+        .panel h3 { font-size: 15px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 2px solid var(--primary); flex-shrink: 0; }
+        
+        input, select, textarea { width: 100%; padding: 10px; border: 2px solid var(--border); border-radius: 8px; font-size: 14px; outline: none; font-family: inherit; }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+        textarea { resize: none; }
+        
+        .btn { padding: 10px 20px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-outline { background: white; color: var(--primary); border: 2px solid var(--primary); }
+        .btn-sm { padding: 4px 10px; font-size: 11px; }
+        
+        .search-results { max-height: 120px; overflow-y: auto; margin-top: 8px; }
+        .search-result { padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 4px; cursor: pointer; font-size: 13px; }
+        .search-result:hover, .search-result.selected { background: #e3f2fd; border-color: var(--primary); }
+        
+        .services-list { overflow-y: auto; flex: 1; margin-top: 5px; }
+        .service-row { display: flex; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--border); cursor: pointer; gap: 10px; }
+        .service-row:hover { background: #f8f9fa; }
+        .service-row.added { background: #e8f5e9; }
+        .service-row .check { font-size: 18px; min-width: 24px; text-align: center; }
+        .service-row .name { flex: 1; font-size: 14px; font-weight: 500; }
+        .service-row .add-btn { padding: 5px 15px; border-radius: 15px; border: none; font-size: 12px; font-weight: 600; cursor: pointer; }
+        .add-btn.add { background: #e3f2fd; color: #1565C0; }
+        .add-btn.add:hover { background: #1565C0; color: white; }
+        .add-btn.remove { background: #fce4ec; color: #c62828; }
+        .add-btn.remove:hover { background: #c62828; color: white; }
+        
+        .selected-list { overflow-y: auto; flex: 1; }
+        .selected-item { padding: 12px; background: #f8f9fa; border-radius: 8px; margin-bottom: 8px; border-left: 3px solid #7c4dff; }
+        .selected-item-name { font-weight: 600; font-size: 14px; margin-bottom: 8px; color: #7c4dff; }
+        .selected-item-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .selected-item input { width: 100px; text-align: center; padding: 8px; }
+        .selected-item select { width: auto; padding: 8px; }
+        .selected-item .total { font-weight: 700; color: #7c4dff; font-size: 15px; min-width: 80px; text-align: right; }
+        .remove-btn { background: var(--danger); color: white; border: none; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 16px; flex-shrink: 0; }
+        .field-label { font-size: 11px; color: var(--text-secondary); margin-bottom: 2px; }
+        
+        .total-box { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 12px; border-radius: 8px; text-align: center; }
+        .total-value { font-size: 28px; font-weight: 700; }
+        
+        .payment-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+        .payment-item { text-align: center; }
+        .payment-item label { font-size: 11px; color: var(--text-secondary); display: block; margin-bottom: 4px; }
+        .payment-item input { text-align: center; font-weight: 600; }
+        
+        .summary-row { display: flex; justify-content: space-between; padding: 8px 12px; background: #f8f9fa; border-radius: 6px; font-size: 13px; margin-top: 8px; }
+        
+        .alert { padding: 10px; border-radius: 8px; margin-bottom: 10px; display: none; font-size: 13px; }
+        .alert-success { background: #e8f5e9; color: #2e7d32; display: block; }
+        .alert-error { background: #fce4ec; color: #c62828; display: block; }
+        
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 9999; display: none; align-items: center; justify-content: center; }
+        .modal-overlay.active { display: flex; }
+        .modal { background: white; border-radius: 16px; padding: 25px; width: 90%; max-width: 450px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        .modal h3 { margin-bottom: 10px; }
+        .modal p { color: var(--text-secondary); margin-bottom: 20px; }
+        .modal-buttons { display: flex; gap: 10px; justify-content: center; }
+        
+        .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; margin-bottom: 15px; }
+        .card h3 { margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid var(--primary); font-size: 16px; }
+        
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th { background: #667eea; color: white; padding: 10px; text-align: left; font-size: 12px; }
+        td { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+        tr:hover td { background: #f8f9fa; }
+        .amount { text-align: right; font-weight: 600; }
+        
+        .badge { padding: 4px 10px; border-radius: 50px; font-size: 11px; font-weight: 600; }
+        .badge-success { background: #e8f5e9; color: #2e7d32; }
+        .badge-danger { background: #fce4ec; color: #c62828; }
+        .badge-warning { background: #fff3e0; color: #e65100; }
+        .badge-info { background: #e3f2fd; color: #1565C0; }
+        
+        @media (max-width: 1024px) {
+            .new-order-grid { grid-template-columns: 1fr; }
+            .sidebar { width: 70px; padding: 10px; }
+            .nav-text, .logo { display: none; }
+            .main-content { margin-left: 70px; padding: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="logo"><span>🦷</span>STOMALUX</div>
+    <nav>
+        <a href="/main" class="nav-item"><span class="nav-icon">📊</span><span class="nav-text">Главная</span></a>
+        <a href="/patients" class="nav-item"><span class="nav-icon">👥</span><span class="nav-text">Пациенты</span></a>
+        <a href="/schedule" class="nav-item"><span class="nav-icon">📅</span><span class="nav-text">Расписание</span></a>
+        <a href="/treatment" class="nav-item"><span class="nav-icon">🦷</span><span class="nav-text">Лечение</span></a>
+        <a href="/orthopedics" class="nav-item active"><span class="nav-icon">🏥</span><span class="nav-text">Ортопедия</span></a>
+        <a href="/finance" class="nav-item"><span class="nav-icon">💰</span><span class="nav-text">Финансы</span></a>
+        <a href="/reports" class="nav-item"><span class="nav-icon">📊</span><span class="nav-text">Отчёты</span></a>
+        <a href="/settings" class="nav-item"><span class="nav-icon">⚙️</span><span class="nav-text">Настройки</span></a>
+        <hr style="border-color:rgba(255,255,255,0.1); margin:20px 0;">
+        <div style="padding:8px 15px; color:rgba(255,255,255,0.6); font-size:12px;">👤 {{ user_name }}</div>
+        <a href="/logout" class="nav-item"><span class="nav-icon">🚪</span><span class="nav-text">Выход</span></a>
+    </nav>
+</div>
+
+<div class="main-content">
+    <h1 class="page-title">🏥 Ортопедия <span id="alertBox" class="alert" style="display:inline;margin-left:20px;"></span></h1>
+    
+    <div class="tabs">
+        <button class="tab active" onclick="switchTab(event, 'newOrder')">➕ Новый заказ</button>
+        <button class="tab" onclick="switchTab(event, 'allOrders')">📋 Все заказы <span id="ordersCount" style="background:var(--primary);color:white;padding:2px 8px;border-radius:10px;font-size:11px;margin-left:5px;">0</span></button>
+    </div>
+    
+    <!-- Вкладка: Новый заказ -->
+    <div id="tab-newOrder" class="tab-content active">
+        <div class="new-order-grid">
+            <div class="panel" style="grid-row: span 2;">
+                <h3>👤 Пациент</h3>
+                <input type="text" id="patientSearch" placeholder="🔍 Поиск пациента..." oninput="searchPatients()">
+                <div class="search-results" id="patientResults"></div>
+                <div id="selectedPatient" style="margin-top:8px;"></div>
+                
+                <h3 style="margin-top:12px;">👨‍⚕️ Врач</h3>
+                <select id="doctorSelect"><option value="">Загрузка...</option></select>
+                
+                <h3 style="margin-top:12px;">🔧 Техник</h3>
+                <select id="technicianSelect"><option value="">Выберите техника</option></select>
+                
+                <h3 style="margin-top:12px;">📅 Дата заказа</h3>
+                <input type="date" id="orderDate">
+                
+                <h3 style="margin-top:12px;">⏰ Срок сдачи</h3>
+                <input type="date" id="dueDate">
+                
+                <h3 style="margin-top:12px;">🦷 Услуги</h3>
+                <input type="text" id="serviceSearch" placeholder="🔍 Фильтр услуг..." oninput="filterServices()">
+                <div class="services-list" id="servicesList"></div>
+            </div>
+
+            <div class="panel">
+                <h3>✅ Выбранные услуги</h3>
+                <div class="selected-list" id="selectedServicesList">
+                    <p style="color:#999;text-align:center;">Выберите услуги из списка</p>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="total-box">
+                    <div style="font-size:12px;opacity:0.9;">ОБЩАЯ СУММА</div>
+                    <div class="total-value" id="totalAmount">0 сум</div>
+                </div>
+                
+                <div class="payment-row">
+                    <div class="payment-item"><label>💵 Наличные</label><input type="number" id="cashPayment" value="0" oninput="calculateTotal()"></div>
+                    <div class="payment-item"><label>💳 Карта</label><input type="number" id="cardPayment" value="0" oninput="calculateTotal()"></div>
+                    <div class="payment-item"><label>📱 Перевод</label><input type="number" id="transferPayment" value="0" oninput="calculateTotal()"></div>
+                </div>
+                
+                <div class="summary-row"><span>Оплачено:</span><span id="totalPaid" style="font-weight:700;color:var(--success);">0 сум</span></div>
+                <div class="summary-row"><span>Долг:</span><span id="totalDebt" style="font-weight:700;color:var(--danger);">0 сум</span></div>
+                
+                <textarea id="notes" rows="2" placeholder="Заметки..." style="margin-top:10px;"></textarea>
+                
+                <button class="btn btn-success" style="width:100%;margin-top:10px;padding:12px;" onclick="saveOrtho()">💾 Сохранить заказ</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Вкладка: Все заказы -->
+    <div id="tab-allOrders" class="tab-content">
+        <div class="card">
+            <h3>📋 Все заказы</h3>
+            <table>
+                <thead><tr><th>ID</th><th>Дата</th><th>Пациент</th><th>Врач</th><th>Техник</th><th>Статус</th><th>Сумма</th><th>Оплачено</th><th></th></tr></thead>
+                <tbody id="ordersTable"><tr><td colspan="9" style="text-align:center;color:#999;">Загрузка...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Модалка чека -->
+<div class="modal-overlay" id="checkModal">
+    <div class="modal">
+        <h3>✅ Заказ сохранён!</h3>
+        <p id="checkModalMsg">Хотите распечатать чек?</p>
+        <div class="modal-buttons">
+            <button class="btn btn-outline" onclick="closeCheckModal()">Нет</button>
+            <button class="btn btn-primary" onclick="printCheck()">🖨️ Распечатать чек</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let selectedPatientId = null, selectedServices = [], allServices = [];
+const vitaShades = ['A1','A2','A3','A3.5','A4','B1','B2','B3','B4','C1','C2','C3','C4','D2','D3','D4'];
+
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('orderDate').value = new Date().toISOString().split('T')[0];
+    loadDoctors();
+    loadTechnicians();
+    loadServices();
+    loadAllOrders();
+});
+
+function switchTab(event, tab) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById('tab-' + tab).classList.add('active');
+    if (tab === 'allOrders') loadAllOrders();
+}
+
+function loadDoctors() {
+    fetch('/api/doctors').then(r => r.json()).then(data => {
+        const s = document.getElementById('doctorSelect');
+        if (data.success && data.doctors.length) s.innerHTML = '<option value="">Выберите врача</option>' + data.doctors.map(d => `<option value="${d.id}">👨‍⚕️ ${d.full_name}</option>`).join('');
+    });
+}
+
+function loadTechnicians() {
+    fetch('/api/technicians').then(r => r.json()).then(data => {
+        const s = document.getElementById('technicianSelect');
+        if (data.success && data.technicians.length) s.innerHTML = '<option value="">Выберите техника</option>' + data.technicians.map(t => `<option value="${t.id}">🔧 ${t.full_name}</option>`).join('');
+    });
+}
+
+function loadServices() {
+    fetch('/api/services').then(r => r.json()).then(data => {
+        if (data.success) { allServices = data.services.filter(s => s.category === 'orthopedics'); renderServices(allServices); }
+    });
+}
+
+function loadAllOrders() {
+    fetch('/api/orthopedics').then(r => r.json()).then(data => {
+        if (data.success) {
+            document.getElementById('ordersCount').textContent = data.orders.length;
+            document.getElementById('ordersTable').innerHTML = data.orders.map(o => `
+                <tr>
+                    <td><strong>#${o.id}</strong></td>
+                    <td>${(o.order_date||'').substring(0,10)}</td>
+                    <td><a href="/patient/${o.patient_id}">${o.patient_name}</a></td>
+                    <td>${o.doctor_name||'—'}</td>
+                    <td>${o.technician_name||'—'}</td>
+                    <td><span class="badge ${o.status==='closed'?'badge-success':o.status==='done'?'badge-info':o.status==='sent'?'badge-warning':'badge-danger'}">${o.status}</span></td>
+                    <td class="amount">${(o.total||0).toLocaleString()}</td>
+                    <td class="amount" style="color:#2e7d32;">${(o.paid||0).toLocaleString()}</td>
+                    <td><a href="/patient/${o.patient_id}" class="btn btn-outline btn-sm">👤</a></td>
+                </tr>
+            `).join('') || '<tr><td colspan="9" style="text-align:center;color:#999;">Нет заказов</td></tr>';
+        }
+    });
+}
+
+function renderServices(services) {
+    const container = document.getElementById('servicesList');
+    if (!services.length) { container.innerHTML = '<p style="color:#999;text-align:center;padding:20px;">Нет ортопедических услуг</p>'; return; }
+    container.innerHTML = services.map(s => {
+        const added = selectedServices.find(ss => ss.id === s.id);
+        return `<div class="service-row ${added ? 'added' : ''}">
+            <div class="check">${added ? '✅' : '🦷'}</div>
+            <div class="name">${s.name}</div>
+            <button class="add-btn ${added ? 'remove' : 'add'}" onclick="toggleService(${s.id}, '${s.name.replace(/'/g, "\\'")}')">${added ? 'Убрать' : '+ Добавить'}</button>
+        </div>`;
+    }).join('');
+}
+
+function filterServices() { const q = document.getElementById('serviceSearch').value.toLowerCase(); renderServices(allServices.filter(s => s.name.toLowerCase().includes(q))); }
+
+function toggleService(id, name) {
+    const existing = selectedServices.find(s => s.id === id);
+    if (existing) { selectedServices = selectedServices.filter(s => s.id !== id); }
+    else { selectedServices.push({ id, name, price: 0, quantity: 1, color: '' }); }
+    renderSelectedServices(); renderServices(allServices); calculateTotal();
+}
+
+function renderSelectedServices() {
+    const list = document.getElementById('selectedServicesList');
+    if (!selectedServices.length) { list.innerHTML = '<p style="color:#999;text-align:center;">Выберите услуги из списка</p>'; return; }
+    list.innerHTML = selectedServices.map((s, i) => `
+        <div class="selected-item">
+            <div class="selected-item-name">🦷 ${s.name}</div>
+            <div class="selected-item-row" style="margin-bottom:8px;">
+                <div><div class="field-label">💰 Цена</div><input type="number" value="${s.price}" onchange="updateField(${i},'price',this.value)"></div>
+                <div><div class="field-label">📦 Кол-во</div><input type="number" value="${s.quantity}" min="1" style="width:70px;" onchange="updateField(${i},'quantity',this.value)"></div>
+                <div><div class="field-label">🎨 Цвет (Вита)</div><select onchange="updateField(${i},'color',this.value)"><option value="">Без цвета</option>${vitaShades.map(sh => `<option value="${sh}" ${s.color===sh?'selected':''}>${sh}</option>`).join('')}</select></div>
+                <div class="total">${((s.price||0)*(s.quantity||1)).toLocaleString()} сум</div>
+                <button class="remove-btn" onclick="removeService(${i})">×</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function updateField(i, f, v) { selectedServices[i][f] = f==='quantity' ? Math.max(1,parseInt(v)||1) : (f==='color'?v:(parseInt(v)||0)); calculateTotal(); if(f==='color')renderSelectedServices(); }
+function removeService(i) { selectedServices.splice(i,1); renderSelectedServices(); renderServices(allServices); calculateTotal(); }
+
+function calculateTotal() {
+    const total = selectedServices.reduce((sum,s) => sum+(s.price||0)*(s.quantity||1), 0);
+    const cash = parseInt(document.getElementById('cashPayment').value)||0, card = parseInt(document.getElementById('cardPayment').value)||0, transfer = parseInt(document.getElementById('transferPayment').value)||0;
+    document.getElementById('totalAmount').textContent = total.toLocaleString()+' сум';
+    document.getElementById('totalPaid').textContent = (cash+card+transfer).toLocaleString()+' сум';
+    document.getElementById('totalDebt').textContent = Math.max(0,total-cash-card-transfer).toLocaleString()+' сум';
+}
+
+let searchTimeout;
+function searchPatients() {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(() => {
+        const q = document.getElementById('patientSearch').value.trim();
+        if (q.length < 2) { document.getElementById('patientResults').innerHTML = ''; return; }
+        fetch(`/api/patients/search?q=${encodeURIComponent(q)}`).then(r => r.json()).then(data => {
+            if (data.success) document.getElementById('patientResults').innerHTML = data.patients.map(p => `<div class="search-result ${selectedPatientId===p.id?'selected':''}" onclick="selectPatient('${p.id}','${p.full_name.replace(/'/g,"\\'")}')"><strong>${p.full_name}</strong> | 📞 ${p.phone||'Нет'} | ${p.id}</div>`).join('');
+        });
+    }, 300);
+}
+
+function selectPatient(id, name) {
+    selectedPatientId = id;
+    document.getElementById('selectedPatient').innerHTML = `<div style="background:#e8f5e9;padding:8px 12px;border-radius:6px;font-size:13px;">✅ <strong>${name}</strong> (${id})</div>`;
+    document.getElementById('patientResults').innerHTML = ''; document.getElementById('patientSearch').value = name;
+}
+
+function saveOrtho() {
+    if (!selectedPatientId) { showAlert('Выберите пациента!', 'error'); return; }
+    if (!selectedServices.length) { showAlert('Выберите услуги!', 'error'); return; }
+    if (!document.getElementById('doctorSelect').value) { showAlert('Выберите врача!', 'error'); return; }
+    if (selectedServices.some(s => !s.price || s.price <= 0)) { showAlert('Укажите цены!', 'error'); return; }
+
+    fetch('/api/orthopedics/add', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            patient_id: selectedPatientId,
+            doctor_id: document.getElementById('doctorSelect').value,
+            technician_id: document.getElementById('technicianSelect').value || null,
+            order_date: document.getElementById('orderDate').value,
+            due_date: document.getElementById('dueDate').value,
+            notes: document.getElementById('notes').value,
+            services: selectedServices.map(s => ({ service_id: s.id, tooth_number: s.color, quantity: s.quantity, price: s.price, technician_price: 0, total: s.price * s.quantity })),
+            payments: { cash: parseInt(document.getElementById('cashPayment').value)||0, card: parseInt(document.getElementById('cardPayment').value)||0, transfer: parseInt(document.getElementById('transferPayment').value)||0 }
+        })
+    }).then(r => r.json()).then(result => {
+        if (result.success) {
+            const totalPaid = (parseInt(document.getElementById('cashPayment').value)||0)+(parseInt(document.getElementById('cardPayment').value)||0)+(parseInt(document.getElementById('transferPayment').value)||0);
+            if (totalPaid > 0) {
+                document.getElementById('checkModalMsg').textContent = `Оплата принята. Хотите распечатать чек на сумму ${totalPaid.toLocaleString()} сум?`;
+                document.getElementById('checkModal').classList.add('active');
+            }
+            showAlert('✅ Заказ создан!', 'success');
+            setTimeout(() => location.reload(), 2000);
+        } else { showAlert('❌ ' + result.message, 'error'); }
+    });
+}
+
+function printCheck() {
+    const patientName = document.getElementById('patientSearch').value;
+    const win = window.open('', '_blank', 'width=400,height=600');
+    win.document.write(`<html><head><title>Чек</title><style>body{font-family:monospace;padding:20px;font-size:12px;}h2{text-align:center;}.line{border-top:1px dashed #000;margin:10px 0;}.total{font-size:16px;font-weight:bold;}@media print{body{width:80mm;}}</style></head><body><h2>🦷 STOMALUX</h2><p>Пациент: ${patientName}</p><p>Дата: ${new Date().toLocaleDateString()}</p><div class="line"></div>${selectedServices.map(s => `<p>${s.name} x${s.quantity} — ${(s.price*s.quantity).toLocaleString()} сум</p>`).join('')}<div class="line"></div><p class="total">Итого: ${document.getElementById('totalAmount').textContent}</p><div class="line"></div><p style="text-align:center;">Спасибо!</p><script>window.print();<\/script></body></html>`);
+    closeCheckModal();
+}
+
+function closeCheckModal() { document.getElementById('checkModal').classList.remove('active'); }
+function showAlert(msg, type) { const a = document.getElementById('alertBox'); a.className = 'alert alert-'+type; a.textContent = msg; setTimeout(() => a.className = 'alert', 3000); }
+</script>
+</body>
+</html>

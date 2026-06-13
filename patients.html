@@ -1,0 +1,70 @@
+<!-- ==================== patients.html ==================== -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STOMALUX - Пациенты</title>
+    <style>
+        :root { --primary: #2196F3; --bg: #f5f7fa; --card: #ffffff; --text: #2c3e50; --text-secondary: #7f8c8d; --border: #e1e8ed; --shadow: 0 2px 12px rgba(0,0,0,0.08); --radius: 12px; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+        .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 260px; background: linear-gradient(180deg, #1a237e, #283593); color: white; padding: 20px; z-index: 100; }
+        .logo { font-size: 24px; font-weight: 700; padding: 20px 0; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px; }
+        .logo span { font-size: 36px; display: block; }
+        .nav-item { display: flex; align-items: center; padding: 14px 20px; margin: 4px 0; border-radius: 10px; cursor: pointer; transition: all 0.3s; text-decoration: none; color: rgba(255,255,255,0.8); font-size: 15px; font-weight: 500; }
+        .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.15); color: white; }
+        .nav-icon { font-size: 20px; margin-right: 12px; width: 24px; text-align: center; }
+        .main-content { margin-left: 260px; padding: 30px; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .page-title { font-size: 28px; font-weight: 700; }
+        .btn { padding: 12px 24px; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: #1565C0; transform: translateY(-2px); }
+        .search-box { background: var(--card); padding: 20px; border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 20px; }
+        .search-input { width: 100%; padding: 15px 20px; border: 2px solid var(--border); border-radius: 50px; font-size: 16px; outline: none; }
+        .search-input:focus { border-color: var(--primary); }
+        .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+        .patient-item { padding: 20px 25px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; cursor: pointer; text-decoration: none; color: inherit; }
+        .patient-item:hover { background: #f8f9fa; }
+        .patient-name { font-weight: 600; font-size: 16px; margin-bottom: 5px; }
+        .patient-phone { color: var(--text-secondary); font-size: 14px; }
+        .patient-id { background: #e3f2fd; color: #1565C0; padding: 8px 16px; border-radius: 50px; font-weight: 600; font-size: 14px; }
+        .empty-state { text-align: center; padding: 60px 20px; color: var(--text-secondary); }
+        .empty-icon { font-size: 64px; margin-bottom: 15px; }
+        @media (max-width: 768px) { .sidebar { width: 70px; padding: 10px; } .nav-text { display: none; } .main-content { margin-left: 70px; } }
+    </style>
+</head>
+<body>
+<div class="sidebar">
+    <div class="logo"><span>🦷</span>STOMALUX</div>
+    <nav>
+        <a href="/main" class="nav-item"><span class="nav-icon">📊</span><span class="nav-text">Главная</span></a>
+        <a href="/patients" class="nav-item active"><span class="nav-icon">👥</span><span class="nav-text">Пациенты</span></a>
+        <a href="/schedule" class="nav-item"><span class="nav-icon">📅</span><span class="nav-text">Расписание</span></a>
+        <a href="/treatment" class="nav-item"><span class="nav-icon">🦷</span><span class="nav-text">Лечение</span></a>
+        <a href="/orthopedics" class="nav-item"><span class="nav-icon">🏥</span><span class="nav-text">Ортопедия</span></a>
+        <a href="/finance" class="nav-item"><span class="nav-icon">💰</span><span class="nav-text">Финансы</span></a>
+        <a href="/reports" class="nav-item"><span class="nav-icon">📊</span><span class="nav-text">Отчёты</span></a>
+        <a href="/settings" class="nav-item"><span class="nav-icon">⚙️</span><span class="nav-text">Настройки</span></a>
+        <hr style="border-color:rgba(255,255,255,0.1); margin:20px 0;">
+        <div style="padding:8px 15px; color:rgba(255,255,255,0.6); font-size:12px; border-top:1px solid rgba(255,255,255,0.1); padding-top:15px;">👤 {{ user_name }}</div>
+        <a href="/logout" class="nav-item"><span class="nav-icon">🚪</span><span class="nav-text">Выход</span></a>
+    </nav>
+</div>
+<div class="main-content">
+    <div class="page-header">
+        <h1 class="page-title">👥 Пациенты</h1>
+        <a href="/patient/add" class="btn btn-primary">➕ Добавить пациента</a>
+    </div>
+    <div class="search-box"><input type="text" class="search-input" id="searchInput" placeholder="🔍 Поиск по ФИО, телефону или ID..."></div>
+    <div class="card" id="patientsList"><div class="empty-state"><div class="empty-icon">🔍</div><h3>Поиск пациентов</h3><p>Введите имя, телефон или ID</p></div></div>
+</div>
+<script>
+const si=document.getElementById('searchInput');const pl=document.getElementById('patientsList');let st;
+si.addEventListener('input',function(){clearTimeout(st);st=setTimeout(sp,300);});
+function sp(){const q=si.value.trim();fetch(`/api/patients/search?q=${encodeURIComponent(q)}`).then(r=>r.json()).then(d=>{if(d.success&&d.patients.length>0){pl.innerHTML=d.patients.map(p=>`<a href="/patient/${p.id}" class="patient-item"><div><div class="patient-name">${p.full_name}</div><div class="patient-phone">📞 ${p.phone||'Нет телефона'}</div></div><div class="patient-id">${p.id}</div></a>`).join('');}else{pl.innerHTML='<div class="empty-state"><div class="empty-icon">😔</div><h3>Ничего не найдено</h3></div>';}});}
+sp();
+</script>
+</body>
+</html>

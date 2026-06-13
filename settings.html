@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STOMALUX - Настройки</title>
+    <style>
+        :root { --primary: #2196F3; --success: #4CAF50; --danger: #f44336; --warning: #FF9800; --bg: #f5f7fa; --card: #ffffff; --text: #2c3e50; --text-secondary: #7f8c8d; --border: #e1e8ed; --shadow: 0 2px 12px rgba(0,0,0,0.08); --radius: 12px; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+        
+        .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 260px; background: linear-gradient(180deg, #1a237e, #283593); color: white; padding: 20px; z-index: 100; }
+        .logo { font-size: 24px; font-weight: 700; padding: 20px 0; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px; }
+        .logo span { font-size: 36px; display: block; }
+        .nav-item { display: flex; align-items: center; padding: 14px 20px; margin: 4px 0; border-radius: 10px; text-decoration: none; color: rgba(255,255,255,0.8); font-size: 15px; }
+        .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.15); color: white; }
+        .nav-icon { font-size: 20px; margin-right: 12px; width: 24px; text-align: center; }
+        
+        .main-content { margin-left: 260px; padding: 20px; }
+        .page-title { font-size: 24px; font-weight: 700; margin-bottom: 15px; }
+        
+        .tabs { display: flex; gap: 5px; margin-bottom: 15px; background: var(--card); padding: 5px; border-radius: var(--radius); box-shadow: var(--shadow); flex-wrap: wrap; }
+        .tab { padding: 10px 15px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; border: none; background: none; white-space: nowrap; }
+        .tab.active { background: var(--primary); color: white; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; margin-bottom: 15px; }
+        .card h3 { margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid var(--primary); font-size: 16px; }
+        
+        input, select, textarea { width: 100%; padding: 10px; border: 2px solid var(--border); border-radius: 8px; font-size: 14px; outline: none; font-family: inherit; }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+        
+        .btn { padding: 8px 16px; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-outline { background: white; border: 2px solid var(--primary); color: var(--primary); }
+        .btn-sm { padding: 5px 10px; font-size: 11px; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        .form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+        .form-group label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+        
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th { background: #667eea; color: white; padding: 10px; text-align: left; font-size: 12px; }
+        td { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+        tr:hover td { background: #f8f9fa; }
+        
+        .perm-group { margin-bottom: 15px; }
+        .perm-group h4 { font-size: 14px; margin-bottom: 8px; color: var(--primary); }
+        .perm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; }
+        .perm-item { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 4px 0; }
+        .perm-item input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; }
+        
+        .alert { padding: 10px; border-radius: 8px; margin-bottom: 10px; display: none; font-size: 13px; }
+        .alert-success { background: #e8f5e9; color: #2e7d32; display: block; }
+        .alert-error { background: #fce4ec; color: #c62828; display: block; }
+        
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 9999; display: none; align-items: center; justify-content: center; }
+        .modal-overlay.active { display: flex; }
+        .modal { background: white; border-radius: 16px; padding: 25px; width: 90%; max-width: 700px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .modal-title { font-size: 18px; font-weight: 700; }
+        .modal-close { background: none; border: none; font-size: 24px; cursor: pointer; color: #999; }
+        .modal-footer { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+        
+        .inline-form { background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 15px; }
+        
+        @media (max-width: 768px) {
+            .sidebar { width: 70px; padding: 10px; }
+            .nav-text, .logo { display: none; }
+            .main-content { margin-left: 70px; padding: 10px; }
+            .form-row { grid-template-columns: 1fr; }
+            .perm-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="logo"><span>🦷</span>STOMALUX</div>
+    <nav>
+        <a href="/main" class="nav-item"><span class="nav-icon">📊</span><span class="nav-text">Главная</span></a>
+        <a href="/patients" class="nav-item"><span class="nav-icon">👥</span><span class="nav-text">Пациенты</span></a>
+        <a href="/schedule" class="nav-item"><span class="nav-icon">📅</span><span class="nav-text">Расписание</span></a>
+        <a href="/treatment" class="nav-item"><span class="nav-icon">🦷</span><span class="nav-text">Лечение</span></a>
+        <a href="/orthopedics" class="nav-item"><span class="nav-icon">🏥</span><span class="nav-text">Ортопедия</span></a>
+        <a href="/finance" class="nav-item"><span class="nav-icon">💰</span><span class="nav-text">Финансы</span></a>
+        <a href="/reports" class="nav-item"><span class="nav-icon">📊</span><span class="nav-text">Отчёты</span></a>
+        <a href="/settings" class="nav-item active"><span class="nav-icon">⚙️</span><span class="nav-text">Настройки</span></a>
+        <hr style="border-color:rgba(255,255,255,0.1); margin:20px 0;">
+        <div style="padding:8px 15px; color:rgba(255,255,255,0.6); font-size:12px;">👤 {{ user_name }}</div>
+        <a href="/logout" class="nav-item"><span class="nav-icon">🚪</span><span class="nav-text">Выход</span></a>
+    </nav>
+</div>
+
+<div class="main-content">
+    <h1 class="page-title">⚙️ Настройки</h1>
+    <div id="alertBox" class="alert"></div>
+    
+    <div class="tabs">
+        <button class="tab active" onclick="switchTab(event, 'clinic')">🏥 Клиника</button>
+        <button class="tab" onclick="switchTab(event, 'users')">👥 Пользователи</button>
+        <button class="tab" onclick="switchTab(event, 'doctors')">👨‍⚕️ Врачи</button>
+        <button class="tab" onclick="switchTab(event, 'technicians')">🔧 Техники</button>
+        <button class="tab" onclick="switchTab(event, 'services')">🦷 Услуги</button>
+    </div>
+    
+    <!-- Клиника -->
+    <div id="tab-clinic" class="tab-content active">
+        <div class="card">
+            <h3>🏥 Настройки клиники</h3>
+            <div class="form-row">
+                <div class="form-group"><label>Название клиники</label><input type="text" id="clinicName"></div>
+                <div class="form-group"><label>Телефон</label><input type="text" id="clinicPhone"></div>
+            </div>
+            <div class="form-group"><label>Адрес</label><input type="text" id="clinicAddress"></div>
+            <button class="btn btn-success" style="margin-top:10px;" onclick="saveClinicSettings()">💾 Сохранить настройки</button>
+        </div>
+    </div>
+    
+    <!-- Пользователи -->
+    <div id="tab-users" class="tab-content">
+        <div class="card">
+            <h3>👥 Пользователи системы</h3>
+            <table><thead><tr><th>Логин</th><th>ФИО</th><th>Роль</th><th>Активен</th><th>Действия</th></tr></thead>
+            <tbody id="usersTable"></tbody></table>
+            
+            <div class="inline-form" style="margin-top:15px;">
+                <h4 style="margin-bottom:10px;">➕ Добавить пользователя</h4>
+                <div class="form-row">
+                    <div class="form-group"><label>Логин</label><input type="text" id="newUserLogin"></div>
+                    <div class="form-group"><label>Пароль</label><input type="text" id="newUserPassword"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>ФИО</label><input type="text" id="newUserName"></div>
+                    <div class="form-group"><label>Роль</label><select id="newUserRole"><option value="doctor">Врач</option><option value="technician">Техник</option><option value="accountant">Бухгалтер</option><option value="admin">Админ</option></select></div>
+                </div>
+                <button class="btn btn-primary" onclick="addUser()">➕ Добавить</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Врачи -->
+    <div id="tab-doctors" class="tab-content">
+        <div class="card">
+            <h3>👨‍⚕️ Врачи</h3>
+            <table><thead><tr><th>ФИО</th><th>Специальность</th><th>Телефон</th><th>Кабинет</th><th>% Терапия</th><th>% Хирургия</th><th>% Орто</th><th></th></tr></thead>
+            <tbody id="doctorsTable"></tbody></table>
+            
+            <div class="inline-form" style="margin-top:15px;">
+                <h4 style="margin-bottom:10px;">➕ Добавить врача</h4>
+                <div class="form-row">
+                    <div class="form-group"><label>ФИО</label><input type="text" id="newDoctorName"></div>
+                    <div class="form-group"><label>Специальность</label><input type="text" id="newDoctorSpec"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Телефон</label><input type="text" id="newDoctorPhone"></div>
+                    <div class="form-group"><label>Кабинет</label><input type="number" id="newDoctorCabinet" value="0"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>% Терапия</label><input type="number" id="newDoctorTherapy" value="0" step="0.1"></div>
+                    <div class="form-group"><label>% Хирургия</label><input type="number" id="newDoctorSurgery" value="0" step="0.1"></div>
+                    <div class="form-group"><label>% Ортопедия</label><input type="number" id="newDoctorOrtho" value="0" step="0.1"></div>
+                </div>
+                <button class="btn btn-primary" onclick="addDoctor()">➕ Добавить</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Техники -->
+    <div id="tab-technicians" class="tab-content">
+        <div class="card">
+            <h3>🔧 Техники</h3>
+            <table><thead><tr><th>ФИО</th><th>Специальность</th><th>Телефон</th><th>Лаборатория</th><th></th></tr></thead>
+            <tbody id="techniciansTable"></tbody></table>
+            
+            <div class="inline-form" style="margin-top:15px;">
+                <h4 style="margin-bottom:10px;">➕ Добавить техника</h4>
+                <div class="form-row">
+                    <div class="form-group"><label>ФИО</label><input type="text" id="newTechName"></div>
+                    <div class="form-group"><label>Специальность</label><input type="text" id="newTechSpec"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Телефон</label><input type="text" id="newTechPhone"></div>
+                    <div class="form-group"><label>Лаборатория</label><input type="text" id="newTechLab"></div>
+                </div>
+                <button class="btn btn-primary" onclick="addTechnician()">➕ Добавить</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Услуги -->
+    <div id="tab-services" class="tab-content">
+        <div class="card">
+            <h3>🦷 Услуги</h3>
+            <table><thead><tr><th>Название</th><th>Категория</th><th>Базовая цена</th><th>Цена техника</th><th></th></tr></thead>
+            <tbody id="servicesTable"></tbody></table>
+            
+            <div class="inline-form" style="margin-top:15px;">
+                <h4 style="margin-bottom:10px;">➕ Добавить услугу</h4>
+                <div class="form-row">
+                    <div class="form-group"><label>Название</label><input type="text" id="newServiceName"></div>
+                    <div class="form-group"><label>Категория</label><select id="newServiceCat"><option value="therapy">Терапия</option><option value="surgery">Хирургия</option><option value="orthopedics">Ортопедия</option></select></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Базовая цена</label><input type="number" id="newServicePrice" value="0"></div>
+                    <div class="form-group"><label>Цена техника</label><input type="number" id="newServiceTechPrice" value="0"></div>
+                </div>
+                <button class="btn btn-primary" onclick="addService()">➕ Добавить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модалка прав -->
+<div class="modal-overlay" id="permModal">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="modal-title" id="permModalTitle">🔐 Права доступа</div>
+            <button class="modal-close" onclick="closePermModal()">✕</button>
+        </div>
+        <div id="permModalBody"></div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closePermModal()">Отмена</button>
+            <button class="btn btn-success" id="permSaveBtn" onclick="savePermissions()">💾 Сохранить права</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentUserId = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadClinicSettings();
+    loadUsers();
+    loadDoctors();
+    loadTechnicians();
+    loadServices();
+});
+
+function switchTab(event, tab) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById('tab-' + tab).classList.add('active');
+    if (tab === 'users') loadUsers();
+    if (tab === 'doctors') loadDoctors();
+    if (tab === 'technicians') loadTechnicians();
+    if (tab === 'services') loadServices();
+}
+
+// ====== КЛИНИКА ======
+function loadClinicSettings() {
+    fetch('/api/settings').then(r => r.json()).then(data => {
+        if (data.success) {
+            data.settings.forEach(s => {
+                if (s.key === 'clinic_name') document.getElementById('clinicName').value = s.value || '';
+                if (s.key === 'clinic_phone') document.getElementById('clinicPhone').value = s.value || '';
+                if (s.key === 'clinic_address') document.getElementById('clinicAddress').value = s.value || '';
+            });
+        }
+    });
+}
+
+function saveClinicSettings() {
+    fetch('/api/settings/save', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({settings: [
+            {key: 'clinic_name', value: document.getElementById('clinicName').value},
+            {key: 'clinic_phone', value: document.getElementById('clinicPhone').value},
+            {key: 'clinic_address', value: document.getElementById('clinicAddress').value}
+        ]})
+    }).then(r => r.json()).then(d => showAlert(d.message, d.success ? 'success' : 'error'));
+}
+
+// ====== ПОЛЬЗОВАТЕЛИ ======
+function loadUsers() {
+    fetch('/api/users').then(r => r.json()).then(data => {
+        if (data.success) {
+            document.getElementById('usersTable').innerHTML = data.users.map(u => `
+                <tr><td>${u.login}</td><td>${u.full_name}</td><td>${u.role}</td><td>${u.is_active ? '✅' : '❌'}</td>
+                <td>
+                    <button class="btn btn-outline btn-sm" onclick="openPermModal(${u.id}, '${u.full_name}')">🔐 Права</button>
+                    ${u.role !== 'admin' ? `<button class="btn btn-danger btn-sm" onclick="deleteUser(${u.id})">🗑️</button>` : ''}
+                </td></tr>`).join('');
+        }
+    });
+}
+
+function addUser() {
+    const login = document.getElementById('newUserLogin').value.trim();
+    const password = document.getElementById('newUserPassword').value.trim();
+    const name = document.getElementById('newUserName').value.trim();
+    const role = document.getElementById('newUserRole').value;
+    if (!login || !password || !name) { showAlert('Заполните все поля!', 'error'); return; }
+    
+    fetch('/api/users/add', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({login, password, full_name: name, role})
+    }).then(r => r.json()).then(d => {
+        showAlert(d.message, d.success ? 'success' : 'error');
+        if (d.success) { loadUsers(); document.getElementById('newUserLogin').value=''; document.getElementById('newUserPassword').value=''; document.getElementById('newUserName').value=''; }
+    });
+}
+
+function deleteUser(uid) {
+    if (!confirm('Удалить пользователя?')) return;
+    fetch('/api/users/' + uid + '/delete', {method: 'POST'})
+    .then(r => r.json()).then(d => { showAlert(d.message, d.success ? 'success' : 'error'); if (d.success) loadUsers(); });
+}
+
+// ====== ПРАВА ======
+function openPermModal(uid, name) {
+    currentUserId = uid;
+    document.getElementById('permModalTitle').textContent = '🔐 Права: ' + name;
+    document.getElementById('permModal').classList.add('active');
+    
+    fetch('/api/users').then(r => r.json()).then(data => {
+        if (data.success) {
+            const user = data.users.find(u => u.id === uid);
+            if (!user) return;
+            
+            const groups = [
+                {name: '👥 Пациенты', perms: ['can_patients_view','can_patients_add','can_patients_edit','can_patients_delete','can_patient_notes']},
+                {name: '📅 Расписание', perms: ['can_schedule_view','can_schedule_edit']},
+                {name: '🦷 Лечение', perms: ['can_treatment_create','can_treatment_edit','can_treatment_delete']},
+                {name: '🏥 Ортопедия', perms: ['can_ortho_view','can_ortho_create','can_ortho_edit','can_ortho_status','can_ortho_close','can_ortho_delete']},
+                {name: '💰 Финансы', perms: ['can_finance_view','can_finance_edit','can_payment_accept','can_salary_pay']},
+                {name: '📊 Отчёты', perms: ['can_reports_view','can_reports_doctors','can_reports_details','can_reports_services','can_reports_debtors','can_reports_salary','can_reports_advanced','can_reports_logs']},
+                {name: '⚙️ Настройки', perms: ['can_settings','can_users_manage','can_services_manage','can_doctors_manage','can_technicians_manage']},
+                {name: '🖨️ Печать', perms: ['can_print']}
+            ];
+            
+            const labels = {
+                'can_patients_view':'Просмотр','can_patients_add':'Добавление','can_patients_edit':'Редактирование','can_patients_delete':'Удаление','can_patient_notes':'Заметки и рецепты',
+                'can_schedule_view':'Просмотр','can_schedule_edit':'Редактирование',
+                'can_treatment_create':'Создание','can_treatment_edit':'Редактирование','can_treatment_delete':'Удаление',
+                'can_ortho_view':'Просмотр','can_ortho_create':'Создание','can_ortho_edit':'Редактирование','can_ortho_status':'Смена статуса','can_ortho_close':'Закрытие','can_ortho_delete':'Удаление',
+                'can_finance_view':'Просмотр','can_finance_edit':'Редактирование','can_payment_accept':'Приём оплаты','can_salary_pay':'Выплата ЗП',
+                'can_reports_view':'Сводка','can_reports_doctors':'Врачи','can_reports_details':'Детали','can_reports_services':'Услуги','can_reports_debtors':'Должники','can_reports_salary':'Зарплата','can_reports_advanced':'Продвинутый','can_reports_logs':'Журнал',
+                'can_settings':'Настройки клиники','can_users_manage':'Пользователи','can_services_manage':'Услуги','can_doctors_manage':'Врачи','can_technicians_manage':'Техники',
+                'can_print':'Печать'
+            };
+            
+            let html = '';
+            groups.forEach(g => {
+                html += `<div class="perm-group"><h4>${g.name}</h4><div class="perm-grid">`;
+                g.perms.forEach(p => {
+                    html += `<div class="perm-item"><input type="checkbox" id="perm_${p}" ${user[p] === 1 ? 'checked' : ''}><label for="perm_${p}">${labels[p] || p}</label></div>`;
+                });
+                html += '</div></div>';
+            });
+            document.getElementById('permModalBody').innerHTML = html;
+        }
+    });
+}
+
+function savePermissions() {
+    const btn = document.getElementById('permSaveBtn');
+    btn.disabled = true; btn.textContent = '⏳ Сохранение...';
+    const perms = {};
+    document.querySelectorAll('#permModalBody input[type="checkbox"]').forEach(cb => {
+        perms[cb.id.replace('perm_', '')] = cb.checked ? 1 : 0;
+    });
+    
+    fetch('/api/users/' + currentUserId + '/permissions', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(perms)
+    }).then(r => r.json()).then(d => {
+        showAlert(d.message, d.success ? 'success' : 'error');
+        btn.disabled = false; btn.textContent = '💾 Сохранить права';
+        if (d.success) closePermModal();
+    });
+}
+
+function closePermModal() { document.getElementById('permModal').classList.remove('active'); }
+
+// ====== ВРАЧИ ======
+function loadDoctors() {
+    fetch('/api/doctors').then(r => r.json()).then(data => {
+        if (data.success) {
+            document.getElementById('doctorsTable').innerHTML = data.doctors.map(d => `
+                <tr><td>${d.full_name}</td><td>${d.specialty||'-'}</td><td>${d.phone||'-'}</td><td>${d.cabinet||'-'}</td><td>${d.therapy_percent||0}%</td><td>${d.surgery_percent||0}%</td><td>${d.ortho_percent||0}%</td><td><button class="btn btn-danger btn-sm" onclick="deleteDoctor(${d.id})">🗑️</button></td></tr>`
+            ).join('');
+        }
+    });
+}
+
+function addDoctor() {
+    const name = document.getElementById('newDoctorName').value.trim();
+    if (!name) { showAlert('Введите ФИО!', 'error'); return; }
+    
+    fetch('/api/doctors/add', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            full_name: name,
+            specialty: document.getElementById('newDoctorSpec').value,
+            phone: document.getElementById('newDoctorPhone').value,
+            cabinet: parseInt(document.getElementById('newDoctorCabinet').value)||0,
+            therapy_percent: parseFloat(document.getElementById('newDoctorTherapy').value)||0,
+            surgery_percent: parseFloat(document.getElementById('newDoctorSurgery').value)||0,
+            ortho_percent: parseFloat(document.getElementById('newDoctorOrtho').value)||0
+        })
+    }).then(r => r.json()).then(d => {
+        showAlert(d.message, d.success?'success':'error');
+        if(d.success) { loadDoctors(); document.getElementById('newDoctorName').value=''; }
+    });
+}
+
+function deleteDoctor(did) {
+    if (!confirm('Удалить врача?')) return;
+    fetch('/api/doctors/' + did + '/delete', {method: 'POST'})
+    .then(r => r.json()).then(d => { showAlert(d.message, d.success?'success':'error'); if(d.success) loadDoctors(); });
+}
+
+// ====== ТЕХНИКИ ======
+function loadTechnicians() {
+    fetch('/api/technicians').then(r => r.json()).then(data => {
+        if (data.success) {
+            document.getElementById('techniciansTable').innerHTML = data.technicians.map(t => `
+                <tr><td>${t.full_name}</td><td>${t.specialty||'-'}</td><td>${t.phone||'-'}</td><td>${t.laboratory||'-'}</td><td><button class="btn btn-danger btn-sm" onclick="deleteTechnician(${t.id})">🗑️</button></td></tr>`
+            ).join('');
+        }
+    });
+}
+
+function addTechnician() {
+    const name = document.getElementById('newTechName').value.trim();
+    if (!name) { showAlert('Введите ФИО!', 'error'); return; }
+    
+    fetch('/api/technicians/add', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            full_name: name,
+            specialty: document.getElementById('newTechSpec').value,
+            phone: document.getElementById('newTechPhone').value,
+            laboratory: document.getElementById('newTechLab').value
+        })
+    }).then(r => r.json()).then(d => {
+        showAlert(d.message, d.success?'success':'error');
+        if(d.success) { loadTechnicians(); document.getElementById('newTechName').value=''; }
+    });
+}
+
+function deleteTechnician(tid) {
+    if (!confirm('Удалить техника?')) return;
+    fetch('/api/technicians/' + tid + '/delete', {method: 'POST'})
+    .then(r => r.json()).then(d => { showAlert(d.message, d.success?'success':'error'); if(d.success) loadTechnicians(); });
+}
+
+// ====== УСЛУГИ ======
+function loadServices() {
+    fetch('/api/services').then(r => r.json()).then(data => {
+        if (data.success) {
+            document.getElementById('servicesTable').innerHTML = data.services.map(s => `
+                <tr><td>${s.name}</td><td>${s.category}</td><td>${(s.base_price||0).toLocaleString()}</td><td>${(s.technician_price||0).toLocaleString()}</td><td><button class="btn btn-danger btn-sm" onclick="deleteService(${s.id})">🗑️</button></td></tr>`
+            ).join('');
+        }
+    });
+}
+
+function addService() {
+    const name = document.getElementById('newServiceName').value.trim();
+    if (!name) { showAlert('Введите название!', 'error'); return; }
+    
+    fetch('/api/services/add', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            name: name,
+            category: document.getElementById('newServiceCat').value,
+            base_price: parseInt(document.getElementById('newServicePrice').value)||0,
+            technician_price: parseInt(document.getElementById('newServiceTechPrice').value)||0
+        })
+    }).then(r => r.json()).then(d => {
+        showAlert(d.message, d.success?'success':'error');
+        if(d.success) { loadServices(); document.getElementById('newServiceName').value=''; }
+    });
+}
+
+function deleteService(sid) {
+    if (!confirm('Удалить услугу?')) return;
+    fetch('/api/services/' + sid + '/delete', {method: 'POST'})
+    .then(r => r.json()).then(d => { showAlert(d.message, d.success?'success':'error'); if(d.success) loadServices(); });
+}
+
+function showAlert(msg, type) {
+    const a = document.getElementById('alertBox');
+    a.className = 'alert alert-' + type; a.textContent = msg;
+    setTimeout(() => a.className = 'alert', 3000);
+}
+</script>
+</body>
+</html>

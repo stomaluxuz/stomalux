@@ -1,0 +1,272 @@
+<!-- ==================== treatment.html ==================== -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STOMALUX - Лечение</title>
+    <style>
+        :root { --primary: #2196F3; --success: #4CAF50; --danger: #f44336; --bg: #f5f7fa; --card: #ffffff; --text: #2c3e50; --border: #e1e8ed; --shadow: 0 2px 12px rgba(0,0,0,0.08); --radius: 10px; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+        .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 260px; background: linear-gradient(180deg, #1a237e, #283593); color: white; padding: 20px; z-index: 100; }
+        .logo { font-size: 24px; font-weight: 700; padding: 20px 0; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px; }
+        .logo span { font-size: 36px; display: block; }
+        .nav-item { display: flex; align-items: center; padding: 14px 20px; margin: 4px 0; border-radius: 10px; cursor: pointer; transition: all 0.3s; text-decoration: none; color: rgba(255,255,255,0.8); font-size: 15px; font-weight: 500; }
+        .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.15); color: white; }
+        .nav-icon { font-size: 20px; margin-right: 12px; width: 24px; text-align: center; }
+
+        .main-content { margin-left: 260px; padding: 20px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; gap: 15px; height: 100vh; }
+        .page-title { grid-column: 1 / -1; font-size: 24px; font-weight: 700; }
+        
+        .panel { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 15px; display: flex; flex-direction: column; overflow: hidden; }
+        .panel h3 { font-size: 15px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 2px solid var(--primary); flex-shrink: 0; }
+        
+        input, select, textarea { width: 100%; padding: 10px; border: 2px solid var(--border); border-radius: 8px; font-size: 14px; outline: none; font-family: inherit; }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+        textarea { resize: none; }
+        
+        .btn { padding: 10px 20px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: #1565C0; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { background: #2e7d32; }
+        .btn-sm { padding: 4px 10px; font-size: 12px; }
+        .btn-xs { padding: 2px 8px; font-size: 11px; border-radius: 50px; }
+
+        .search-results { max-height: 120px; overflow-y: auto; margin-top: 8px; }
+        .search-result { padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 4px; cursor: pointer; font-size: 13px; transition: all 0.2s; }
+        .search-result:hover, .search-result.selected { background: #e3f2fd; border-color: var(--primary); }
+
+        .services-list { overflow-y: auto; flex: 1; margin-top: 5px; }
+        .service-row { display: flex; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--border); cursor: pointer; transition: all 0.2s; gap: 10px; }
+        .service-row:hover { background: #f8f9fa; }
+        .service-row.added { background: #e8f5e9; }
+        .service-row .check { font-size: 18px; min-width: 24px; text-align: center; }
+        .service-row .name { flex: 1; font-size: 14px; font-weight: 500; }
+        .service-row .category { font-size: 11px; color: #999; }
+        .service-row .add-btn { padding: 5px 15px; border-radius: 15px; border: none; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .add-btn.add { background: #e3f2fd; color: #1565C0; }
+        .add-btn.add:hover { background: #1565C0; color: white; }
+        .add-btn.remove { background: #fce4ec; color: #c62828; }
+        .add-btn.remove:hover { background: #c62828; color: white; }
+
+        .selected-list { overflow-y: auto; flex: 1; }
+        .selected-item { padding: 12px; background: #f8f9fa; border-radius: 8px; margin-bottom: 8px; border-left: 3px solid var(--primary); }
+        .selected-item-name { font-weight: 600; font-size: 14px; margin-bottom: 8px; }
+        .selected-item-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .selected-item input { width: 80px; text-align: center; padding: 8px; }
+        .selected-item select { padding: 8px; }
+        .selected-item .price-input { width: 100px; }
+        .selected-item .total { font-weight: 700; color: var(--primary); font-size: 15px; min-width: 80px; text-align: right; }
+        .remove-btn { background: var(--danger); color: white; border: none; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+        .field-label { font-size: 11px; color: var(--text-secondary); margin-bottom: 2px; text-align: center; }
+
+        .teeth-container { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+        .tooth-tag { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; background: #e3f2fd; border-radius: 20px; font-size: 13px; font-weight: 600; color: #1565C0; }
+        .tooth-tag .remove-tooth { cursor: pointer; font-size: 14px; color: #c62828; margin-left: 2px; }
+        .tooth-tag .remove-tooth:hover { color: #f44336; }
+
+        .total-box { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 12px; border-radius: 8px; text-align: center; }
+        .total-value { font-size: 28px; font-weight: 700; }
+        
+        .payment-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+        .payment-item { text-align: center; }
+        .payment-item label { font-size: 11px; color: var(--text-secondary); display: block; margin-bottom: 4px; }
+        .payment-item input { text-align: center; font-weight: 600; }
+        
+        .summary-row { display: flex; justify-content: space-between; padding: 8px 12px; background: #f8f9fa; border-radius: 6px; font-size: 13px; margin-top: 8px; }
+        
+        .alert { padding: 10px; border-radius: 8px; margin-bottom: 10px; display: none; font-size: 13px; }
+        .alert-success { background: #e8f5e9; color: #2e7d32; display: block; }
+        .alert-error { background: #fce4ec; color: #c62828; display: block; }
+
+        @media (max-width: 1024px) {
+            .main-content { grid-template-columns: 1fr; margin-left: 70px; height: auto; }
+            .sidebar { width: 70px; padding: 10px; }
+            .nav-text, .logo { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo"><span>🦷</span>STOMALUX</div>
+        <nav>
+            <a href="/main" class="nav-item"><span class="nav-icon">📊</span><span class="nav-text">Главная</span></a>
+            <a href="/patients" class="nav-item"><span class="nav-icon">👥</span><span class="nav-text">Пациенты</span></a>
+            <a href="/schedule" class="nav-item"><span class="nav-icon">📅</span><span class="nav-text">Расписание</span></a>
+            <a href="/treatment" class="nav-item active"><span class="nav-icon">🦷</span><span class="nav-text">Лечение</span></a>
+            <a href="/orthopedics" class="nav-item"><span class="nav-icon">🏥</span><span class="nav-text">Ортопедия</span></a>
+            <a href="/finance" class="nav-item"><span class="nav-icon">💰</span><span class="nav-text">Финансы</span></a>
+            <a href="/reports" class="nav-item"><span class="nav-icon">📊</span><span class="nav-text">Отчёты</span></a>
+            <a href="/settings" class="nav-item"><span class="nav-icon">⚙️</span><span class="nav-text">Настройки</span></a>
+            <hr style="border-color:rgba(255,255,255,0.1); margin:20px 0;">
+            <div style="padding:8px 15px; color:rgba(255,255,255,0.6); font-size:12px; border-top:1px solid rgba(255,255,255,0.1); padding-top:15px;">👤 {{ user_name }}</div>
+            <a href="/logout" class="nav-item"><span class="nav-icon">🚪</span><span class="nav-text">Выход</span></a>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <h1 class="page-title">🦷 Лечение <span id="alertBox" class="alert" style="display:inline;margin-left:20px;"></span></h1>
+
+        <div class="panel" style="grid-row: span 2;">
+            <h3>👤 Пациент</h3>
+            <input type="text" id="patientSearch" placeholder="🔍 Поиск по ФИО, телефону..." oninput="searchPatients()">
+            <div class="search-results" id="patientResults"></div>
+            <div id="selectedPatient" style="margin-top:8px;"></div>
+            
+            <h3 style="margin-top:12px;">👨‍⚕️ Врач</h3>
+            <select id="doctorSelect"><option value="">Загрузка...</option></select>
+            
+            <h3 style="margin-top:12px;">📋 Диагноз</h3>
+            <textarea id="diagnosis" rows="2" placeholder="Диагноз..."></textarea>
+            
+            <h3 style="margin-top:12px;">🦷 Услуги</h3>
+            <input type="text" id="serviceSearch" placeholder="🔍 Фильтр услуг..." oninput="filterServices()">
+            <div class="services-list" id="servicesList"></div>
+        </div>
+
+        <div class="panel">
+            <h3>✅ Выбранные услуги</h3>
+            <div class="selected-list" id="selectedServicesList">
+                <p style="color:#999; text-align:center;">Выберите услуги из списка слева</p>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="total-box">
+                <div style="font-size:12px;opacity:0.9;">ОБЩАЯ СУММА</div>
+                <div class="total-value" id="totalAmount">0 сум</div>
+            </div>
+            
+            <div class="payment-row">
+                <div class="payment-item"><label>💵 Наличные</label><input type="number" id="cashPayment" value="0" oninput="calculateTotal()"></div>
+                <div class="payment-item"><label>💳 Карта</label><input type="number" id="cardPayment" value="0" oninput="calculateTotal()"></div>
+                <div class="payment-item"><label>📱 Перевод</label><input type="number" id="transferPayment" value="0" oninput="calculateTotal()"></div>
+            </div>
+            
+            <div class="summary-row"><span>Оплачено:</span><span id="totalPaid" style="font-weight:700;color:var(--success);">0 сум</span></div>
+            <div class="summary-row"><span>Долг:</span><span id="totalDebt" style="font-weight:700;color:var(--danger);">0 сум</span></div>
+            
+            <button class="btn btn-success" style="width:100%; margin-top:10px; padding:12px;" onclick="saveTreatment()">💾 Сохранить лечение</button>
+        </div>
+    </div>
+
+    <script>
+        let selectedPatientId = null, selectedServices = [], allServices = [];
+        const teethNumbers = ['11','12','13','14','15','16','17','18','21','22','23','24','25','26','27','28','31','32','33','34','35','36','37','38','41','42','43','44','45','46','47','48'];
+
+        document.addEventListener('DOMContentLoaded', function() { loadDoctors(); loadServices(); });
+
+        function loadDoctors() {
+            fetch('/api/doctors').then(r => r.json()).then(data => {
+                const select = document.getElementById('doctorSelect');
+                if (data.success && data.doctors.length > 0) {
+                    select.innerHTML = '<option value="">Выберите врача</option>' + data.doctors.map(d => `<option value="${d.id}">👨‍⚕️ ${d.full_name} (${d.specialty || 'Врач'})</option>`).join('');
+                } else { select.innerHTML = '<option value="">Нет врачей</option>'; }
+            });
+        }
+
+        function loadServices() {
+            fetch('/api/services').then(r => r.json()).then(data => {
+                if (data.success) { allServices = data.services.filter(s => s.category !== 'orthopedics'); renderServices(allServices); }
+            });
+        }
+
+        function renderServices(services) {
+            const container = document.getElementById('servicesList');
+            if (services.length === 0) { container.innerHTML = '<p style="color:#999;text-align:center;padding:20px;">Нет услуг</p>'; return; }
+            container.innerHTML = services.map(s => {
+                const isAdded = selectedServices.find(ss => ss.id === s.id);
+                return `<div class="service-row ${isAdded ? 'added' : ''}"><div class="check">${isAdded ? '✅' : '🦷'}</div><div class="name">${s.name}<div class="category">${getCategoryName(s.category)}</div></div><button class="add-btn ${isAdded ? 'remove' : 'add'}" onclick="toggleService(${s.id}, '${s.name.replace(/'/g, "\\'")}')">${isAdded ? 'Убрать' : '+ Добавить'}</button></div>`;
+            }).join('');
+        }
+
+        function getCategoryName(cat) { const n = { therapy: 'Терапия', surgery: 'Хирургия', orthodontics: 'Ортодонтия' }; return n[cat] || cat; }
+        function filterServices() { const q = document.getElementById('serviceSearch').value.toLowerCase(); renderServices(allServices.filter(s => s.name.toLowerCase().includes(q))); }
+
+        function toggleService(id, name) {
+            const existing = selectedServices.find(s => s.id === id);
+            if (existing) { selectedServices = selectedServices.filter(s => s.id !== id); }
+            else { selectedServices.push({ id, name, price: 0, teeth: [] }); }
+            renderSelectedServices(); renderServices(allServices); calculateTotal();
+        }
+
+        function renderSelectedServices() {
+            const list = document.getElementById('selectedServicesList');
+            if (selectedServices.length === 0) { list.innerHTML = '<p style="color:#999;text-align:center;">Выберите услуги из списка слева</p>'; return; }
+            list.innerHTML = selectedServices.map((s, index) => `
+                <div class="selected-item">
+                    <div class="selected-item-name">${s.name}</div>
+                    <div class="selected-item-row" style="margin-bottom:8px;">
+                        <div><div class="field-label">🦷 Зубы</div></div>
+                        <div class="teeth-container">
+                            ${s.teeth.map((t, ti) => `<span class="tooth-tag">${t}<span class="remove-tooth" onclick="removeTooth(${index}, ${ti})">×</span></span>`).join('')}
+                            <select onchange="addTooth(${index}, this.value); this.value='';" style="width:60px; padding:5px;"><option value="">+</option>${teethNumbers.filter(t => !s.teeth.includes(t)).map(t => `<option value="${t}">${t}</option>`).join('')}</select>
+                        </div>
+                    </div>
+                    <div class="selected-item-row">
+                        <div><div class="field-label">💰 Цена за зуб</div><input type="number" class="price-input" value="${s.price}" placeholder="0" onchange="updateField(${index},'price',this.value)"></div>
+                        <div><div class="field-label">📦 Всего зубов</div><div style="padding:8px;font-weight:700;text-align:center;">${s.teeth.length || 1}</div></div>
+                        <div class="total">${((s.price || 0) * (s.teeth.length || 1)).toLocaleString()} сум</div>
+                        <button class="remove-btn" onclick="removeService(${index})">×</button>
+                    </div>
+                </div>`).join('');
+        }
+
+        function addTooth(index, tooth) { if (!tooth) return; if (!selectedServices[index].teeth.includes(tooth)) { selectedServices[index].teeth.push(tooth); } renderSelectedServices(); calculateTotal(); }
+        function removeTooth(sIndex, tIndex) { selectedServices[sIndex].teeth.splice(tIndex, 1); renderSelectedServices(); calculateTotal(); }
+        function updateField(index, field, value) { if (field === 'price') selectedServices[index].price = parseInt(value) || 0; calculateTotal(); renderSelectedServices(); }
+        function removeService(index) { selectedServices.splice(index, 1); renderSelectedServices(); renderServices(allServices); calculateTotal(); }
+
+        function calculateTotal() {
+            const total = selectedServices.reduce((sum, s) => sum + (s.price * (s.teeth.length || 1)), 0);
+            const cash = parseInt(document.getElementById('cashPayment').value) || 0, card = parseInt(document.getElementById('cardPayment').value) || 0, transfer = parseInt(document.getElementById('transferPayment').value) || 0;
+            document.getElementById('totalAmount').textContent = total.toLocaleString() + ' сум';
+            document.getElementById('totalPaid').textContent = (cash+card+transfer).toLocaleString() + ' сум';
+            document.getElementById('totalDebt').textContent = Math.max(0, total - cash - card - transfer).toLocaleString() + ' сум';
+        }
+
+        let searchTimeout;
+        function searchPatients() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                const q = document.getElementById('patientSearch').value.trim();
+                if (q.length < 2) { document.getElementById('patientResults').innerHTML = ''; return; }
+                fetch(`/api/patients/search?q=${encodeURIComponent(q)}`).then(r => r.json()).then(data => {
+                    if (data.success) document.getElementById('patientResults').innerHTML = data.patients.map(p => `<div class="search-result ${selectedPatientId===p.id?'selected':''}" onclick="selectPatient('${p.id}','${p.full_name.replace(/'/g,"\\'")}')"><strong>${p.full_name}</strong> | 📞 ${p.phone||'Нет'} | ${p.id}</div>`).join('');
+                });
+            }, 300);
+        }
+
+        function selectPatient(id, name) {
+            selectedPatientId = id;
+            document.getElementById('selectedPatient').innerHTML = `<div style="background:#e8f5e9;padding:8px 12px;border-radius:6px;font-size:13px;">✅ <strong>${name}</strong> (${id})</div>`;
+            document.getElementById('patientResults').innerHTML = ''; document.getElementById('patientSearch').value = name;
+        }
+
+        function saveTreatment() {
+            if (!selectedPatientId) { showAlert('Выберите пациента!', 'error'); return; }
+            if (selectedServices.length === 0) { showAlert('Выберите услуги!', 'error'); return; }
+            if (!document.getElementById('doctorSelect').value) { showAlert('Выберите врача!', 'error'); return; }
+            if (selectedServices.some(s => s.price <= 0)) { showAlert('Укажите цены!', 'error'); return; }
+
+            const services = [];
+            selectedServices.forEach(s => { const teeth = s.teeth.length > 0 ? s.teeth : ['']; teeth.forEach(tooth => { services.push({ service_id: s.id, tooth_number: tooth, quantity: 1, price: s.price, total: s.price }); }); });
+
+            fetch('/api/treatments/add', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ patient_id: selectedPatientId, doctor_id: document.getElementById('doctorSelect').value, diagnosis: document.getElementById('diagnosis').value, services: services,
+                    payments: { cash: parseInt(document.getElementById('cashPayment').value)||0, card: parseInt(document.getElementById('cardPayment').value)||0, transfer: parseInt(document.getElementById('transferPayment').value)||0 }})
+            }).then(r => r.json()).then(result => {
+                if (result.success) { showAlert('✅ Лечение сохранено!', 'success'); setTimeout(() => location.reload(), 1500); }
+                else { showAlert('❌ ' + result.message, 'error'); }
+            });
+        }
+
+        function showAlert(message, type) { const alert = document.getElementById('alertBox'); alert.className = 'alert alert-' + type; alert.textContent = message; setTimeout(() => alert.className = 'alert', 3000); }
+    </script>
+</body>
+</html>

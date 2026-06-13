@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Добавить пациента</title>
+    <style>
+        :root { --primary: #2196F3; --bg: #f5f7fa; --card: #ffffff; --text: #2c3e50; --text-secondary: #7f8c8d; --border: #e1e8ed; --shadow: 0 2px 12px rgba(0,0,0,0.08); --radius: 12px; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+        .header { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 20px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .header a { color: white; text-decoration: none; margin-left: 20px; }
+        .container { max-width: 900px; margin: 30px auto; padding: 0 20px; }
+        .card { background: var(--card); padding: 30px; border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 20px; }
+        h2 { margin-bottom: 25px; font-size: 22px; }
+        h3 { margin-bottom: 15px; color: var(--primary); font-size: 17px; border-bottom: 2px solid var(--primary); padding-bottom: 8px; }
+        .form-group { margin-bottom: 18px; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; color: var(--text-secondary); font-size: 13px; }
+        input, select, textarea { width: 100%; padding: 12px 15px; border: 2px solid var(--border); border-radius: 8px; font-size: 14px; outline: none; font-family: inherit; }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(33,150,243,0.1); }
+        textarea { min-height: 70px; resize: vertical; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .radio-group { display: flex; gap: 20px; padding: 5px 0; }
+        .radio-group label { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 500; font-size: 14px; color: var(--text); }
+        .radio-group input[type="radio"] { width: 18px; height: 18px; cursor: pointer; accent-color: var(--primary); }
+        .btn { padding: 14px 30px; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; width: 100%; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: #1565C0; }
+        .btn-secondary { background: #95a5a6; color: white; margin-top: 10px; text-align: center; text-decoration: none; display: block; }
+        .alert { padding: 15px; border-radius: 8px; margin-bottom: 20px; display: none; }
+        .alert-success { background: #e8f5e9; color: #2e7d32; display: block; }
+        .alert-error { background: #fce4ec; color: #c62828; display: block; }
+        .detail-block { display: none; margin-top: 8px; }
+        .detail-block input, .detail-block select { width: 100%; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>➕ Добавить пациента</h1>
+        <div><a href="/patients">👥 Все пациенты</a><a href="/main">🏠 Главная</a></div>
+    </div>
+
+    <div class="container">
+        <div id="alertBox" class="alert"></div>
+        
+        <form id="patientForm">
+            <div class="card">
+                <h2>📝 Основные данные</h2>
+                <div class="form-group"><label>ФИО *</label><input type="text" id="full_name" required placeholder="Иванов Иван Иванович"></div>
+                <div class="form-row">
+                    <div class="form-group"><label>Дата рождения</label><input type="date" id="birth_date"></div>
+                    <div class="form-group"><label>Пол</label><select id="gender"><option value="">Выберите</option><option value="М">Мужской</option><option value="Ж">Женский</option></select></div>
+                </div>
+                <div class="form-group"><label>Телефон *</label><input type="text" id="phone" required placeholder="+998 90 123 45 67"></div>
+                <div class="form-group"><label>Email</label><input type="email" id="email"></div>
+                <div class="form-group"><label>Адрес</label><input type="text" id="address" placeholder="г.Ташкент"></div>
+                <div class="form-group"><label>Паспортные данные</label><input type="text" id="passport" placeholder="AA 1234567"></div>
+                <div class="form-group"><label>Откуда узнал</label><select id="source"><option value="">Выберите</option><option value="Instagram">Instagram</option><option value="Facebook">Facebook</option><option value="Рекомендация">Рекомендация</option><option value="Мимо проходил">Мимо проходил</option><option value="Google">Google</option><option value="Другое">Другое</option></select></div>
+                <div class="form-group"><label>Примечания</label><textarea id="notes"></textarea></div>
+            </div>
+
+            <div class="card">
+                <h2>📋 Анамнез</h2>
+                <div id="anamnesisQuestions"></div>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">💾 Зарегистрировать пациента</button>
+            <a href="/patients" class="btn btn-secondary">❌ Отмена</a>
+        </form>
+    </div>
+
+    <script>
+        const questions = {{ questions | tojson | safe }};
+        
+        function renderQuestions() {
+            let html = '';
+            const general = questions.filter(q => q.category === 'general');
+            const dental = questions.filter(q => q.category === 'dental');
+            
+            html += '<h3>🩺 Общие заболевания</h3>';
+            general.forEach(q => {
+                html += renderQuestion(q);
+            });
+            
+            html += '<h3>🦷 Стоматологический анамнез</h3>';
+            dental.forEach(q => {
+                html += renderQuestion(q);
+            });
+            
+            document.getElementById('anamnesisQuestions').innerHTML = html;
+        }
+        
+        function renderQuestion(q) {
+            let html = `<div class="form-group">`;
+            html += `<label>${q.question}</label>`;
+            
+            if (q.field_name === 'pregnancy' || q.field_name === 'anesthesia') {
+                html += `<div class="radio-group">`;
+                if (q.field_name === 'pregnancy') {
+                    html += `<label><input type="radio" name="${q.field_name}" value="Нет" checked onchange="toggleDetail('${q.field_name}_detail', false)"> Нет</label>`;
+                    html += `<label><input type="radio" name="${q.field_name}" value="Да" onchange="toggleDetail('${q.field_name}_detail', true)"> Да</label>`;
+                } else {
+                    html += `<label><input type="radio" name="${q.field_name}" value="Нормально" checked> Нормально</label>`;
+                    html += `<label><input type="radio" name="${q.field_name}" value="Плохо"> Плохо</label>`;
+                    html += `<label><input type="radio" name="${q.field_name}" value="Не знаю"> Не знаю</label>`;
+                }
+                html += `</div>`;
+                if (q.has_details) {
+                    html += `<div class="detail-block" id="${q.field_name}_detail">`;
+                    html += `<label style="font-size:12px;">${q.detail_label}</label>`;
+                    html += `<select id="${q.field_name}_detail_val"><option value="">Выберите</option>`;
+                    for (let i = 1; i <= 9; i++) html += `<option value="${i}">${i} месяц</option>`;
+                    html += `</select></div>`;
+                }
+            } else if (q.has_details) {
+                html += `<div class="radio-group">`;
+                html += `<label><input type="radio" name="${q.field_name}" value="Нет" checked onchange="toggleDetail('${q.field_name}_detail', false)"> Нет</label>`;
+                html += `<label><input type="radio" name="${q.field_name}" value="Да" onchange="toggleDetail('${q.field_name}_detail', true)"> Да</label>`;
+                html += `</div>`;
+                html += `<div class="detail-block" id="${q.field_name}_detail">`;
+                html += `<label style="font-size:12px;">${q.detail_label}</label>`;
+                if (q.detail_type === 'select') {
+                    html += `<select id="${q.field_name}_detail_val">`;
+                    if (q.field_name === 'hepatitis') {
+                        html += `<option value="A">Гепатит A</option><option value="B">Гепатит B</option><option value="C">Гепатит C</option>`;
+                    }
+                    html += `</select>`;
+                } else {
+                    html += `<input type="text" id="${q.field_name}_detail_val" placeholder="${q.detail_label}">`;
+                }
+                html += `</div>`;
+            } else if (q.field_name === 'other_diseases' || q.field_name === 'medications') {
+                html += `<input type="text" id="${q.field_name}" placeholder="${q.question}">`;
+            } else {
+                html += `<div class="radio-group">`;
+                html += `<label><input type="radio" name="${q.field_name}" value="Нет" checked> Нет</label>`;
+                html += `<label><input type="radio" name="${q.field_name}" value="Да"> Да</label>`;
+                html += `</div>`;
+            }
+            html += `</div>`;
+            return html;
+        }
+        
+        function toggleDetail(id, show) {
+            document.getElementById(id).style.display = show ? 'block' : 'none';
+        }
+        
+        renderQuestions();
+
+        document.getElementById('patientForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            function getRadioValue(name) {
+                const checked = document.querySelector(`input[name="${name}"]:checked`);
+                return checked ? checked.value : 'Нет';
+            }
+            
+            const data = {
+                full_name: document.getElementById('full_name').value,
+                birth_date: document.getElementById('birth_date').value,
+                gender: document.getElementById('gender').value,
+                phone: document.getElementById('phone').value,
+                email: document.getElementById('email').value,
+                address: document.getElementById('address').value,
+                passport: document.getElementById('passport').value,
+                source: document.getElementById('source').value,
+                notes: document.getElementById('notes').value
+            };
+            
+            questions.forEach(q => {
+                if (q.field_name === 'other_diseases' || q.field_name === 'medications') {
+                    data[q.field_name] = document.getElementById(q.field_name)?.value || '';
+                } else {
+                    const val = getRadioValue(q.field_name);
+                    if (val === 'Да' && q.has_details) {
+                        const detail = document.getElementById(q.field_name + '_detail_val')?.value || '';
+                        data[q.field_name] = detail ? `Да (${detail})` : 'Да';
+                    } else {
+                        data[q.field_name] = val;
+                    }
+                }
+            });
+            
+            fetch('/api/patients/add', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            })
+            .then(r => r.json())
+            .then(result => {
+                const alertBox = document.getElementById('alertBox');
+                if (result.success) {
+                    alertBox.className = 'alert alert-success';
+                    alertBox.textContent = '✅ ' + result.message;
+                    setTimeout(() => window.location.href = '/patient/' + result.patient_id, 1500);
+                } else {
+                    alertBox.className = 'alert alert-error';
+                    alertBox.textContent = '❌ ' + result.message;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Принять оплату</title>
+    <style>
+        :root { --primary: #2196F3; --success: #4CAF50; --danger: #f44336; --bg: #f5f7fa; --card: #ffffff; --text: #2c3e50; --border: #e1e8ed; --shadow: 0 2px 12px rgba(0,0,0,0.08); --radius: 12px; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+        .header { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 20px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .header a { color: white; text-decoration: none; margin-left: 20px; padding: 8px 15px; background: rgba(255,255,255,0.2); border-radius: 8px; }
+        .container { max-width: 600px; margin: 50px auto; padding: 0 20px; }
+        .card { background: var(--card); padding: 30px; border-radius: var(--radius); box-shadow: var(--shadow); }
+        h2 { margin-bottom: 10px; }
+        .debt-info { background: #fce4ec; padding: 20px; border-radius: 10px; margin-bottom: 25px; text-align: center; }
+        .debt-amount { font-size: 36px; font-weight: 700; color: #c62828; }
+        .debt-label { font-size: 14px; color: #666; }
+        .patient-info { background: #f8f9fa; padding: 15px; border-radius: 10px; margin-bottom: 25px; }
+        .patient-name { font-size: 20px; font-weight: 600; }
+        .patient-id { color: #666; font-size: 14px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px; color: var(--text-secondary); }
+        input, select, textarea { width: 100%; padding: 14px; border: 2px solid var(--border); border-radius: 10px; font-size: 16px; outline: none; font-family: inherit; }
+        input:focus, select:focus { border-color: var(--primary); }
+        .payment-types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+        .payment-type { padding: 15px; border: 2px solid var(--border); border-radius: 10px; text-align: center; cursor: pointer; transition: all 0.3s; }
+        .payment-type:hover { border-color: var(--primary); }
+        .payment-type.selected { border-color: var(--primary); background: #e3f2fd; }
+        .payment-type .icon { font-size: 30px; display: block; margin-bottom: 5px; }
+        .btn { padding: 15px 30px; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s; width: 100%; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { background: #2e7d32; transform: translateY(-2px); }
+        .btn-secondary { background: #95a5a6; color: white; margin-top: 10px; }
+        .alert { padding: 15px; border-radius: 10px; margin-bottom: 20px; display: none; }
+        .alert-success { background: #e8f5e9; color: #2e7d32; display: block; }
+        .alert-error { background: #fce4ec; color: #c62828; display: block; }
+        .quick-amounts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 15px; }
+        .quick-amount { padding: 10px; border: 1px solid var(--border); border-radius: 8px; text-align: center; cursor: pointer; font-weight: 600; transition: all 0.2s; font-size: 13px; }
+        .quick-amount:hover { background: #e3f2fd; border-color: var(--primary); }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>💰 Принять оплату</h1>
+        <div>
+            <a href="/patient/{{ patient.id }}">👤 Карточка</a>
+            <a href="/main">🏠 Главная</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="alertBox" class="alert"></div>
+        
+        <div class="card">
+            <h2>👤 {{ patient.full_name }}</h2>
+            <div class="patient-info">
+                <div class="patient-name">{{ patient.full_name }}</div>
+                <div class="patient-id">{{ patient.id }} | 📞 {{ patient.phone or 'Нет телефона' }}</div>
+            </div>
+            
+            <div class="debt-info">
+                <div class="debt-label">ТЕКУЩИЙ ДОЛГ</div>
+                <div class="debt-amount">{{ "{:,.0f}".format(debt) }} сум</div>
+            </div>
+            
+            <form id="paymentForm">
+                <div class="form-group">
+                    <label>💵 Сумма оплаты *</label>
+                    <input type="number" id="paymentAmount" required placeholder="Введите сумму" min="1" max="{{ debt }}">
+                    
+                    {% if debt > 0 %}
+                    <div class="quick-amounts" style="margin-top:10px;">
+                        <div class="quick-amount" onclick="setAmount({{ debt }})">Весь долг<br>{{ "{:,.0f}".format(debt) }}</div>
+                        <div class="quick-amount" onclick="setAmount({{ (debt/2)|round }})">½<br>{{ "{:,.0f}".format((debt/2)|round) }}</div>
+                        <div class="quick-amount" onclick="setAmount(100000)">100 тыс</div>
+                        <div class="quick-amount" onclick="setAmount(500000)">500 тыс</div>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <label>💳 Способ оплаты</label>
+                <div class="payment-types" id="paymentTypes">
+                    <div class="payment-type selected" onclick="selectPaymentType('cash', this)">
+                        <span class="icon">💵</span>Наличные
+                    </div>
+                    <div class="payment-type" onclick="selectPaymentType('card', this)">
+                        <span class="icon">💳</span>Карта
+                    </div>
+                    <div class="payment-type" onclick="selectPaymentType('transfer', this)">
+                        <span class="icon">📱</span>Перевод
+                    </div>
+                </div>
+                <input type="hidden" id="paymentType" value="cash">
+                
+                <div class="form-group">
+                    <label>📝 Примечание</label>
+                    <textarea id="paymentNotes" rows="2" placeholder="Необязательно..."></textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-success">💾 Принять оплату</button>
+                <a href="/patient/{{ patient.id }}" class="btn btn-secondary" style="display:block; text-align:center; text-decoration:none;">❌ Отмена</a>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function setAmount(amount) { document.getElementById('paymentAmount').value = amount; }
+        
+        function selectPaymentType(type, element) {
+            document.querySelectorAll('.payment-type').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+            document.getElementById('paymentType').value = type;
+        }
+        
+        document.getElementById('paymentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const amount = parseInt(document.getElementById('paymentAmount').value);
+            const maxDebt = {{ debt }};
+            
+            if (!amount || amount <= 0) { showAlert('Введите сумму оплаты!', 'error'); return; }
+            if (amount > maxDebt) { showAlert('Сумма не может превышать долг!', 'error'); return; }
+            
+            fetch('/api/payments/add', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    patient_id: '{{ patient.id }}',
+                    amount: amount,
+                    payment_type: document.getElementById('paymentType').value,
+                    notes: document.getElementById('paymentNotes').value
+                })
+            })
+            .then(r => r.json())
+            .then(result => {
+                if (result.success) {
+                    showAlert('✅ ' + result.message, 'success');
+                    setTimeout(() => window.location.href = '/patient/{{ patient.id }}', 1500);
+                } else {
+                    showAlert('❌ ' + result.message, 'error');
+                }
+            });
+        });
+        
+        function showAlert(message, type) {
+            const alert = document.getElementById('alertBox');
+            alert.className = 'alert alert-' + type;
+            alert.textContent = message;
+        }
+    </script>
+</body>
+</html>
